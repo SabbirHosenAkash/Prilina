@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07131d">
+<title>Prilina — Holographic Neural Core</title>
+<script>
+tailwind.config={darkMode:"class",theme:{extend:{colors:{ink:"#07131d",panel:"#101f2b",cyan:"#00eaff",ice:"#b9f8ff"}}}};
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#07131d;color:#d9f8ff;font-family:system-ui,sans-serif}body{min-height:100dvh;overflow-x:hidden}.shell{max-width:520px;min-height:100dvh;margin:auto;padding:22px 18px calc(26px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:22px;background:radial-gradient(ellipse at 50% 35%,#103448 0%,#07131d 65%)}.eyebrow{font:10px ui-monospace,monospace;letter-spacing:.22em;color:#69eefa}.stage{height:min(76vw,350px);min-height:270px;position:relative;border:1px solid #1a6374;border-radius:50%;overflow:hidden;background:radial-gradient(circle,#0b3444 0%,#07131d 65%);box-shadow:0 0 55px #00d9ff24,inset 0 0 35px #00d9ff15}.stage:before,.stage:after{content:"";position:absolute;inset:8%;border:1px dashed #40dffb45;border-radius:50%;pointer-events:none}.stage:after{inset:20%;border-style:solid;opacity:.35}#holo{position:absolute;inset:0;width:100%;height:100%}.scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 4px,#28d9f20a 5px)}.status{font:11px ui-monospace,monospace;letter-spacing:.15em;color:#7df5ff}.pill{border:1px solid #235365;background:#102936;color:#a9dce5;border-radius:999px;padding:8px 12px;font:10px ui-monospace,monospace;white-space:nowrap}.pill.active{background:#00dff022;border-color:#00eaff;color:#c9fbff;box-shadow:0 0 15px #00eaff35}.control{height:58px;width:58px;border-radius:50%;display:grid;place-items:center;border:1px solid #2a6878;background:#102b38;color:#bdf8ff;font-size:20px}.control.end{background:#7f1932;border-color:#ff5279;color:white}.wave{height:30px;display:flex;gap:5px;align-items:center;justify-content:center}.wave i{width:3px;border-radius:9px;background:#32eaff;height:8px;animation:wave .7s ease-in-out infinite alternate}.wave i:nth-child(2n){animation-delay:.2s}.wave i:nth-child(3n){animation-delay:.4s}@keyframes wave{to{height:25px;opacity:.45}}button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="flex items-center justify-between">
+<div><div class="eyebrow flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-cyan animate-pulse"></span> PRILINA / NEURAL CORE</div><div class="text-xs text-slate-400 mt-1">Holographic voice interface</div></div>
+<div class="pill" id="timer">00:00</div>
+</header>
+<section class="text-center space-y-2"><p class="eyebrow">LIVE AVATAR ENGINE</p><h1 class="text-2xl font-semibold tracking-[.18em]">PRILINA</h1><p class="text-xs text-slate-400">Expressive neural hologram</p></section>
+<section class="stage" aria-label="Animated holographic face"><canvas id="holo"></canvas><div class="scan"></div></section>
+<section class="text-center space-y-2"><div class="status" id="status">JOYFUL · LISTENING</div><div class="wave" id="wave"></div><p class="text-xs text-slate-500" id="hint">Choose an emotion to change the avatar expression</p></section>
+<section class="space-y-3"><div class="flex justify-between items-center"><span class="eyebrow">EMOTIONAL STATES</span><span class="text-[10px] text-slate-500">15 MODES</span></div><div class="flex gap-2 overflow-x-auto pb-2" id="emotions"></div></section>
+<section class="space-y-3"><span class="eyebrow">HOLOGRAM COLOR</span><div class="flex gap-3" id="themes"></div></section>
+<footer class="mt-auto flex items-center justify-center gap-8 pt-2">
+<button class="flex flex-col items-center gap-2" id="mute"><span class="control" id="micIcon">♬</span><span class="eyebrow">MUTE</span></button>
+<button class="flex flex-col items-center gap-2" id="next"><span class="control">✧</span><span class="eyebrow">EMOTION</span></button>
+<button class="flex flex-col items-center gap-2" id="end"><span class="control end">■</span><span class="eyebrow">END</span></button>
+</footer>
+</main>
+<script>
+(()=>{
+const names=["Joyful","Romantic","Playful","Thoughtful","Excited","Calm","Empathetic","Confident","Dreamy","Surprised","Singing","Focused","Shy","Goddess","Cyber"];
+const palette=[0x31efff,0xc68bff,0xffc66d,0x6affbd,0xff86bd];
+let emotion=0,theme=0,muted=false,ended=false,seconds=0;
+const $=id=>document.getElementById(id), status=$("status");
+const wave=$("wave");for(let i=0;i<19;i++){const b=document.createElement("i");wave.appendChild(b)}
+const emotionBox=$("emotions"),themeBox=$("themes");
+names.forEach((n,i)=>{const b=document.createElement("button");b.className="pill"+(i===0?" active":"");b.textContent=n;b.addEventListener("click",()=>setEmotion(i));emotionBox.appendChild(b)});
+["CYAN","VIOLET","GOLD","MINT","ROSE"].forEach((n,i)=>{const b=document.createElement("button");b.className="pill"+(i===0?" active":"");b.textContent=n;b.style.borderColor="#345";b.addEventListener("click",()=>setTheme(i));themeBox.appendChild(b)});
+function setEmotion(i){emotion=(i+names.length)%names.length;[...emotionBox.children].forEach((b,j)=>b.classList.toggle("active",j===emotion));status.textContent=names[emotion].toUpperCase()+" · "+(muted?"MUTED":"LISTENING");if(window.setFaceMode)window.setFaceMode(emotion)}
+function setTheme(i){theme=i;[...themeBox.children].forEach((b,j)=>b.classList.toggle("active",j===i));if(window.setHoloColor)window.setHoloColor(palette[i])}
+$("next").onclick=()=>setEmotion(emotion+1);
+$("mute").onclick=()=>{muted=!muted;$("micIcon").textContent=muted?"×":"♬";status.textContent=names[emotion].toUpperCase()+" · "+(muted?"MUTED":"LISTENING")};
+$("end").onclick=()=>{ended=true;status.textContent="SESSION ENDED";wave.style.opacity=".15"};
+setInterval(()=>{if(!ended){seconds++;$("timer").textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0")}},1000);
+if(!window.THREE){$("hint").textContent="3D engine unavailable — check your internet connection.";return}
+const canvas=$("holo"),scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(42,1,.1,1000);camera.position.z=155;
+let renderer;try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:"high-performance"})}catch(e){$("hint").textContent="WebGL is unavailable on this browser.";return}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+const count=8000,positions=new Float32Array(count*3),targets=Array.from({length:15},()=>new Float32Array(count*3)),colors=new Float32Array(count*3);
+for(let i=0;i<count;i++){
+const u=Math.random()*Math.PI*2,v=Math.acos(2*Math.random()-1),x=43*Math.sin(v)*Math.cos(u),y=56*Math.cos(v),z=27*Math.sin(v)*Math.sin(u);
+for(let m=0;m<15;m++){const p=m*0;let ex=x,ey=y,ez=z;const phase=m/14;ex+=Math.sin(u*3+m*.42)*2.1;ey+=Math.cos(u*2+m*.31)*1.7;if(Math.abs(y)<14&&z>10)ey+=(Math.sin(u*4+phase*6)*2);if(y>18&&Math.abs(x)<24)ez+=Math.sin(x*.22+m)*1.5;const k=i*3;targets[m][k]=ex;targets[m][k+1]=ey;targets[m][k+2]=ez}
+positions[i*3]=targets[0][i*3];positions[i*3+1]=targets[0][i*3+1];positions[i*3+2]=targets[0][i*3+2];
+}
+const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(positions,3));const mat=new THREE.PointsMaterial({color:palette[0],size:1.15,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false});const points=new THREE.Points(geo,mat);scene.add(points);
+let active=0,from=0,morphStart=0;
+window.setFaceMode=i=>{from=active;active=i;morphStart=performance.now()};
+window.setHoloColor=c=>mat.color.setHex(c);
+function resize(){const w=canvas.clientWidth||320,h=canvas.clientHeight||320;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener("resize",resize);if("ResizeObserver"in window)new ResizeObserver(resize).observe(canvas.parentElement);resize();
+function animate(t){requestAnimationFrame(animate);const mix=Math.min(1,(t-morphStart)/850);const ease=mix*mix*(3-2*mix);const a=targets[from],b=targets[active];for(let i=0;i<positions.length;i++)positions[i]=a[i]+(b[i]-a[i])*ease;geo.attributes.position.needsUpdate=true;points.rotation.y=Math.sin(t*.00022)*.12;points.rotation.x=Math.sin(t*.00017)*.035;mat.size=1.05+Math.sin(t*.002)*.12;renderer.render(scene,camera)}requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
