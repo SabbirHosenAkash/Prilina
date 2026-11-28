@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#09151d">
+<title>Prilina — Holographic Neural Core</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@0..1&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{color-scheme:dark;--cyan:#00f2fe;--bg:#09151d}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:#d8e4f0;font-family:'Hanken Grotesk',sans-serif;overscroll-behavior:none}body{min-height:100dvh}.mono{font-family:'JetBrains Mono',monospace}.display{font-family:'Space Grotesk',sans-serif}.safe{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}.grid-bg{background-image:linear-gradient(#00f2fe0b 1px,transparent 1px),linear-gradient(90deg,#00f2fe0b 1px,transparent 1px);background-size:28px 28px}.holo{animation:pulse 5s ease-in-out infinite;filter:drop-shadow(0 0 24px #00f2fe66)}@keyframes pulse{50%{transform:scale(1.018);filter:drop-shadow(0 0 38px #00f2feaa)}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes sweep{from{transform:translateY(-110%)}to{transform:translateY(110%)}}.scan{background:linear-gradient(transparent 50%,#00f2fe12 50%);background-size:100% 4px}.sweep{animation:sweep 3.5s linear infinite}.ring-spin{animation:spin 60s linear infinite}.ring-reverse{animation:spin 38s linear infinite reverse}.tab{white-space:nowrap;border:1px solid #00f2fe22;border-radius:999px;padding:9px 14px;font:10px 'JetBrains Mono';letter-spacing:.08em;color:#b9cacb;transition:.2s}.tab.active{background:#00f2fe;color:#00373a;font-weight:700;box-shadow:0 0 15px #00f2fe66}.control{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#202b34;border:1px solid #00f2fe33;color:#e0fdff;transition:.15s}.control:active{transform:scale(.94)}.material-symbols-outlined{font-size:27px}.bar{width:3px;height:8px;background:#00f2fe;border-radius:9px;box-shadow:0 0 8px #00f2fe;transition:height .1s}.hide-scroll::-webkit-scrollbar{display:none}
+</style>
+</head>
+<body class="safe">
+<main class="relative min-h-[100dvh] flex flex-col justify-between overflow-hidden px-4 pb-7">
+<div class="absolute inset-0 grid-bg opacity-50 pointer-events-none"></div>
+<div class="absolute w-72 h-72 rounded-full bg-cyan-400/10 blur-3xl top-24 left-1/2 -translate-x-1/2 pointer-events-none"></div>
+<header class="relative z-10 flex justify-between items-center pt-3 px-2">
+<div><div class="flex items-center gap-2 text-cyan-200 mono text-[10px] tracking-[.22em]"><i class="w-2 h-2 rounded-full bg-cyan-300 animate-pulse shadow-[0_0_9px_#00f2fe]"></i> PC LINK</div><div class="text-sm text-slate-400 mt-1">Stonic — Windows</div></div>
+<div class="rounded-full border border-cyan-300/20 bg-slate-800/70 px-4 py-2 flex items-center gap-2"><span class="material-symbols-outlined text-cyan-200 text-base">timer</span><span id="timer" class="mono text-xs tracking-widest">00:20</span></div>
+</header>
+<section class="relative z-10 flex flex-col items-center flex-1 justify-center min-h-0">
+<div class="relative w-full max-w-[360px] aspect-square flex items-center justify-center">
+<svg class="absolute w-full h-full ring-spin text-cyan-300/30" viewBox="0 0 400 400" fill="none"><circle cx="200" cy="200" r="186" stroke="currentColor" stroke-dasharray="2 12"/><circle cx="200" cy="200" r="172" stroke="currentColor" stroke-dasharray="1 7"/><circle cx="200" cy="200" r="150" stroke="currentColor" stroke-dasharray="16 28"/><path d="M200 5v18M200 377v18M5 200h18M377 200h18" stroke="currentColor" stroke-width="2"/></svg>
+<svg class="absolute w-[84%] h-[84%] ring-reverse text-cyan-200/25" viewBox="0 0 300 300" fill="none"><circle cx="150" cy="150" r="142" stroke="currentColor" stroke-dasharray="4 22 8 22"/><circle cx="150" cy="150" r="130" stroke="currentColor" stroke-dasharray="2 8"/></svg>
+<div class="absolute w-[90%] h-[90%] rounded-full border border-cyan-300/20 shadow-[0_0_35px_#00f2fe22]"></div>
+<div class="relative w-[82%] h-[82%] rounded-full overflow-hidden holo bg-gradient-to-b from-cyan-300/10 via-slate-950/30 to-slate-950">
+<div class="absolute inset-0 bg-cyan-300/10 blur-2xl rounded-full" id="glow"></div>
+<div id="three" class="absolute inset-0"></div>
+<div class="absolute inset-0 scan pointer-events-none opacity-50"></div><div class="absolute inset-x-0 h-14 bg-gradient-to-b from-transparent via-cyan-300/15 to-transparent sweep pointer-events-none"></div>
+<div class="absolute inset-0 rounded-full border border-cyan-200/20 pointer-events-none"></div>
+</div></div>
+<div id="tabs" class="w-full max-w-[390px] flex gap-1.5 overflow-x-auto hide-scroll py-3 px-1">
+<button class="tab active" data-shape="0">Prilina</button><button class="tab " data-shape="1">Core</button><button class="tab " data-shape="2">Halo</button><button class="tab " data-shape="3">Helix</button><button class="tab " data-shape="4">Vortex</button><button class="tab " data-shape="5">Mandala</button><button class="tab " data-shape="6">Tesseract</button><button class="tab " data-shape="7">Wave Orb</button><button class="tab " data-shape="8">Lotus</button><button class="tab " data-shape="9">Ribbon</button><button class="tab " data-shape="10">Corona</button><button class="tab " data-shape="11">Wormhole</button>
+</div>
+<div class="text-center mt-1"><h1 class="display text-4xl font-bold tracking-[.22em] text-cyan-50 drop-shadow-[0_0_18px_#00f2feaa]">PRILINA</h1><p class="mono text-[10px] tracking-[.22em] text-cyan-200/70 mt-1">PRILINA AI — NEURAL CORE V4.2</p></div>
+<div class="mt-4 flex items-center gap-2 rounded-full bg-slate-800/70 border border-cyan-300/20 px-4 py-2"><i id="statusdot" class="w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_8px_#00f2fe]"></i><span id="status" class="text-sm tracking-wide">Smiling / Listening</span></div>
+<div id="wave" class="h-8 flex items-center justify-center gap-[3px] mt-3"><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i></div>
+</section>
+<div class="relative z-10 text-center text-xs text-slate-500 mb-5">Keep this screen open during the call.</div>
+<footer class="relative z-10 flex items-center justify-center gap-9">
+<div class="flex flex-col items-center gap-2"><button id="mute" class="control"><span id="mic" class="material-symbols-outlined">mic</span></button><span id="mutelabel" class="text-xs">Mute</span></div>
+<div class="flex flex-col items-center gap-2"><button id="emotion" class="control text-cyan-200"><span class="material-symbols-outlined">auto_awesome</span></button><span class="text-xs">Emotion</span></div>
+<div class="flex flex-col items-center gap-2"><button id="end" class="control bg-rose-500 border-rose-400 text-white shadow-[0_0_25px_#ff336677]"><span class="material-symbols-outlined">call_end</span></button><span class="text-xs">End</span></div>
+</footer>
+</main>
+<script>
+(function(){
+let seconds=20,active=0,muted=false,ended=false,speaking=false;
+const timer=document.getElementById('timer'),status=document.getElementById('status'),glow=document.getElementById('glow');
+setInterval(()=>{if(ended)return;seconds++;timer.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')},1000);
+const bars=[...document.querySelectorAll('.bar')];
+setInterval(()=>{bars.forEach(b=>b.style.height=(muted?2:Math.random()*(speaking?23:11)+3)+'px')},100);
+const labels=['Smiling / Listening','Speaking / Synthesizing','Listening (Expressive)','Smiling / Attentive'];let state=0;
+setInterval(()=>{if(ended||muted)return;state=(state+1)%labels.length;speaking=state%2===1;status.textContent=labels[state];glow.style.opacity=speaking?'.65':'.25';glow.style.transform=speaking?'scale(1.2)':'scale(1)'},4000);
+let renderer,scene,camera,points,geometry,targets=[];
+function buildScene(){
+if(!window.THREE)return;const host=document.getElementById('three'),w=host.clientWidth||300,h=host.clientHeight||300;
+scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(48,w/h,.1,1000);camera.position.z=180;
+renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(w,h);host.appendChild(renderer.domElement);
+const count=2600,positions=new Float32Array(count*3),colors=new Float32Array(count*3);
+for(let s=0;s<12;s++){const a=new Float32Array(count*3);for(let i=0;i<count;i++){let t=i/count*Math.PI*2,u=Math.random(),r;
+if(s===0){let y=(Math.random()-.5)*125,head=Math.sqrt(Math.max(0,1-Math.pow((y-30)/38,2)))*27;r=y>0?head:48+Math.abs(y)*.22;a[i*3]=Math.cos(t)*r*.72;a[i*3+1]=y;a[i*3+2]=Math.sin(t)*r*.35}
+else if(s===1){let q=Math.cbrt(Math.random())*49,p=Math.acos(2*Math.random()-1);a[i*3]=q*Math.sin(p)*Math.cos(t);a[i*3+1]=q*Math.cos(p);a[i*3+2]=q*Math.sin(p)*Math.sin(t)}
+else if(s===2){r=47+Math.random()*15;a[i*3]=r*Math.cos(t);a[i*3+1]=(Math.random()-.5)*18;a[i*3+2]=r*Math.sin(t)*.6}
+else if(s===3){r=28;a[i*3]=Math.cos(t*3)*r;a[i*3+1]=(u-.5)*125;a[i*3+2]=Math.sin(t*3)*r}
+else if(s===4){r=Math.random()*65;a[i*3]=Math.cos(t+r*.12)*r;a[i*3+1]=(Math.random()-.5)*18;a[i*3+2]=Math.sin(t+r*.12)*r*.8}
+else if(s===5){r=Math.random()*58*(1+.3*Math.cos(t*6));a[i*3]=Math.cos(t)*r;a[i*3+1]=(Math.random()-.5)*25;a[i*3+2]=Math.sin(t)*r*.45}
+else if(s===6){r=i%2?34:18;a[i*3]=(Math.random()>.5?1:-1)*r;a[i*3+1]=(Math.random()>.5?1:-1)*r;a[i*3+2]=(Math.random()>.5?1:-1)*r}
+else if(s===7){r=43+Math.sin(t*8)*10;a[i*3]=Math.cos(t)*r;a[i*3+1]=Math.sin(t*5)*12;a[i*3+2]=Math.sin(t)*r}
+else if(s===8){r=u*60;a[i*3]=Math.cos(Math.floor(i%8)*Math.PI/4)*r;a[i*3+1]=u*55-20;a[i*3+2]=Math.sin(Math.floor(i%8)*Math.PI/4)*r*.7}
+else if(s===9){r=42+(Math.random()-.5)*16;a[i*3]=Math.cos(t)*r;a[i*3+1]=Math.sin(t/2)*18;a[i*3+2]=Math.sin(t)*r*.6}
+else if(s===10){r=38+Math.pow(Math.abs(Math.cos(t*7)),2)*24;a[i*3]=Math.cos(t)*r;a[i*3+1]=Math.sin(t*7)*8;a[i*3+2]=Math.sin(t)*r*.5}
+else{r=12+Math.pow((u-.5)*2,2)*55;a[i*3]=Math.cos(t)*r;a[i*3+1]=(u-.5)*120;a[i*3+2]=Math.sin(t)*r*.7}
+a[i*3]+=(Math.random()-.5)*3;a[i*3+1]+=(Math.random()-.5)*3;a[i*3+2]+=(Math.random()-.5)*3}targets.push(a)}
+for(let i=0;i<count;i++){positions[i*3]=targets[0][i*3];positions[i*3+1]=targets[0][i*3+1];positions[i*3+2]=targets[0][i*3+2];let bright=Math.random();colors[i*3]=bright>.6?.8:.02;colors[i*3+1]=bright>.6?1:.75;colors[i*3+2]=1}
+geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.BufferAttribute(positions,3));geometry.setAttribute('color',new THREE.BufferAttribute(colors,3));
+const mat=new THREE.PointsMaterial({size:2.8,vertexColors:true,transparent:true,opacity:.92,blending:THREE.AdditiveBlending,depthWrite:false});points=new THREE.Points(geometry,mat);scene.add(points);
+function animate(){requestAnimationFrame(animate);if(!renderer)return;let t=performance.now()*.001;points.rotation.y=Math.sin(t*.35)*.24;points.rotation.x=Math.cos(t*.25)*.08;const p=geometry.attributes.position.array,target=targets[active];for(let i=0;i<count*3;i++)p[i]+=(target[i]-p[i])*.055;geometry.attributes.position.needsUpdate=true;renderer.render(scene,camera)}animate();
+addEventListener('resize',()=>{if(!renderer)return;let nw=host.clientWidth||300,nh=host.clientHeight||300;camera.aspect=nw/nh;camera.updateProjectionMatrix();renderer.setSize(nw,nh)});
+}
+function selectShape(i){active=i;document.querySelectorAll('.tab').forEach((b,n)=>b.classList.toggle('active',n===i));status.textContent='Morphing Structure: '+document.querySelectorAll('.tab')[i].textContent;if(points){}}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>selectShape(+b.dataset.shape)));
+document.getElementById('mute').addEventListener('click',()=>{muted=!muted;document.getElementById('mic').textContent=muted?'mic_off':'mic';document.getElementById('mutelabel').textContent=muted?'Unmute':'Mute';document.getElementById('mute').style.background=muted?'#7f1d35':'#202b34';if(muted)status.textContent='Microphone muted';else status.textContent='Listening'});
+document.getElementById('emotion').addEventListener('click',()=>{selectShape((active+1)%12);document.getElementById('emotion').style.boxShadow='0 0 25px #00f2fe';setTimeout(()=>document.getElementById('emotion').style.boxShadow='',700)});
+document.getElementById('end').addEventListener('click',()=>{ended=true;status.textContent='Call Terminated';document.getElementById('end').disabled=true;document.getElementById('end').style.opacity='.5';document.getElementById('statusdot').style.background='#fb7185'});
+buildScene();
+})();
+</script>
+</body></html>
