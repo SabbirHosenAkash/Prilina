@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09151d"><title>Prilina — Holographic Avatar Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL@20..48,100..700,0..1" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#09151d;color:#d8e4f0;font-family:'Hanken Grotesk',sans-serif;overscroll-behavior:none}body{min-height:100dvh}.mono{font-family:'JetBrains Mono',monospace}.display{font-family:'Space Grotesk',sans-serif}.safe{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}.gridbg{background-image:linear-gradient(#00f2fe0b 1px,transparent 1px),linear-gradient(90deg,#00f2fe0b 1px,transparent 1px);background-size:28px 28px}.glow{filter:drop-shadow(0 0 22px #00f2fe70);animation:pulse 5s ease-in-out infinite}@keyframes pulse{50%{filter:drop-shadow(0 0 38px #00f2feaa);transform:scale(1.018)}}@keyframes scan{to{transform:translateY(340px)}}.scan{background:linear-gradient(transparent 50%,#00f2fe12 50%);background-size:100% 4px;animation:scan 4s linear infinite}.tab,.dot,.control{border:1px solid #00f2fe30;background:#15242e;color:#b9cacb;transition:.2s}.active{background:#00e6f2;color:#062126;border-color:#00f2fe;box-shadow:0 0 16px #00f2fe55}.tab:active,.control:active{transform:scale(.96)}button{cursor:pointer}#scene{width:100%;height:100%;display:block}.bar{width:3px;height:8px;border-radius:8px;background:#00f2fe;box-shadow:0 0 8px #00f2fe;transition:height .12s}
+</style>
+</head>
+<body class="safe">
+<main class="relative min-h-[100dvh] max-w-xl mx-auto flex flex-col justify-between overflow-hidden px-4 pb-7">
+<div class="absolute inset-0 gridbg opacity-70 pointer-events-none"></div><div class="absolute w-72 h-72 rounded-full bg-cyan-400/10 blur-3xl top-40 left-1/2 -translate-x-1/2 pointer-events-none"></div>
+<header class="relative z-10 flex justify-between items-center pt-4 px-2">
+<div><div class="flex items-center gap-2 text-cyan-200 mono text-xs tracking-[.25em]"><i class="w-2 h-2 rounded-full bg-cyan-300 shadow-[0_0_9px_#00f2fe] animate-pulse"></i> PC LINK</div><div class="text-slate-400 text-sm mt-1">Stonic — Windows</div></div>
+<div class="rounded-full border border-cyan-300/20 bg-slate-800/70 px-3 py-2 flex gap-2 items-center"><span class="material-symbols-outlined text-cyan-300 text-sm">timer</span><span id="timer" class="mono text-sm tracking-widest">00:00</span></div>
+</header>
+<section class="relative z-10 w-full flex flex-col items-center mt-2">
+<div class="relative w-[min(88vw,370px)] aspect-square flex items-center justify-center">
+<svg class="absolute inset-0 w-full h-full animate-[spin_60s_linear_infinite]" viewBox="0 0 400 400" fill="none"><circle cx="200" cy="200" r="188" stroke="#00f2fe" stroke-opacity=".4" stroke-dasharray="2 12"/><circle cx="200" cy="200" r="172" stroke="#00f2fe" stroke-opacity=".2" stroke-dasharray="14 24"/><path d="M200 4v18M200 378v18M4 200h18M378 200h18" stroke="#00f2fe" stroke-width="2"/></svg>
+<svg class="absolute w-[82%] h-[82%] animate-[spin_38s_linear_infinite_reverse]" viewBox="0 0 300 300" fill="none"><circle cx="150" cy="150" r="143" stroke="#7dfaff" stroke-opacity=".35" stroke-dasharray="4 18"/><circle cx="150" cy="150" r="130" stroke="#7dfaff" stroke-opacity=".2" stroke-dasharray="1 8"/></svg>
+<div class="relative w-[82%] h-[82%] rounded-full overflow-hidden glow border border-cyan-300/20 bg-[#06131b]/70"><div class="absolute inset-0 bg-[radial-gradient(circle,#00eaff20,transparent_65%)]"></div><div class="absolute inset-0 scan pointer-events-none z-10"></div><div id="scene" class="absolute inset-0"></div></div>
+</div>
+<div class="w-full max-w-sm mt-1 rounded-full bg-slate-800/80 border border-cyan-300/20 p-1 flex gap-1 overflow-x-auto" id="morphs">
+<button data-shape="0" class="tab shrink-0 rounded-full px-3 py-2 text-[11px] mono active">Female (Prilina)</button><button data-shape="1" class="tab shrink-0 rounded-full px-3 py-2 text-[11px] mono ">Male (Orion)</button><button data-shape="2" class="tab shrink-0 rounded-full px-3 py-2 text-[11px] mono ">Human Duo</button><button data-shape="3" class="tab shrink-0 rounded-full px-3 py-2 text-[11px] mono ">Brain</button><button data-shape="4" class="tab shrink-0 rounded-full px-3 py-2 text-[11px] mono ">Shroud</button><button data-shape="5" class="tab shrink-0 rounded-full px-3 py-2 text-[11px] mono ">Heart</button><button data-shape="6" class="tab shrink-0 rounded-full px-3 py-2 text-[11px] mono ">DNA</button><button data-shape="7" class="tab shrink-0 rounded-full px-3 py-2 text-[11px] mono ">Vocal</button>
+</div>
+<div class="flex items-center justify-center gap-2 mt-3 rounded-full bg-slate-800/70 border border-cyan-300/20 px-3 py-2" id="palettes">
+<button data-color="0" class="dot rounded-full px-2 py-1 flex items-center gap-1.5 text-[9px] mono active"><i class="w-2.5 h-2.5 rounded-full" style="background:#00f2fe"></i>CYAN</button><button data-color="1" class="dot rounded-full px-2 py-1 flex items-center gap-1.5 text-[9px] mono "><i class="w-2.5 h-2.5 rounded-full" style="background:#a855f7"></i>VIOLET</button><button data-color="2" class="dot rounded-full px-2 py-1 flex items-center gap-1.5 text-[9px] mono "><i class="w-2.5 h-2.5 rounded-full" style="background:#f59e0b"></i>AMBER</button><button data-color="3" class="dot rounded-full px-2 py-1 flex items-center gap-1.5 text-[9px] mono "><i class="w-2.5 h-2.5 rounded-full" style="background:#10b981"></i>EMERALD</button><button data-color="4" class="dot rounded-full px-2 py-1 flex items-center gap-1.5 text-[9px] mono "><i class="w-2.5 h-2.5 rounded-full" style="background:#ec4899"></i>SYNTH</button>
+</div>
+<div class="text-center mt-4"><h1 class="display text-4xl font-bold tracking-[.22em] text-cyan-50 drop-shadow-[0_0_16px_#00f2fe]">PRILINA</h1><p class="mono text-[10px] tracking-[.25em] text-cyan-200/70 mt-1">PRILINA AI — NEURAL CORE V4.2</p></div>
+<div class="mt-3 rounded-full border border-cyan-300/20 bg-slate-800/70 px-4 py-2 flex items-center gap-2"><i class="w-2 h-2 rounded-full bg-cyan-300 animate-pulse"></i><span id="status" class="text-sm tracking-wide">Smiling / Listening</span></div>
+<div id="wave" class="h-8 flex items-center justify-center gap-[3px] mt-2"><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i><i class="bar"></i></div>
+<p class="text-xs text-slate-500 mt-1">Keep this screen open during the call.</p>
+</section>
+<footer class="relative z-10 flex justify-center gap-8 mt-4">
+<div class="flex flex-col items-center gap-2"><button id="mute" class="control w-16 h-16 rounded-full flex items-center justify-center"><span id="micIcon" class="material-symbols-outlined text-2xl">mic</span></button><span id="muteLabel" class="text-sm">Mute</span></div>
+<div class="flex flex-col items-center gap-2"><button id="emotion" class="control w-16 h-16 rounded-full flex items-center justify-center text-cyan-200"><span class="material-symbols-outlined text-2xl">auto_awesome</span></button><span class="text-sm">Emotion</span></div>
+<div class="flex flex-col items-center gap-2"><button id="end" class="w-16 h-16 rounded-full bg-rose-500 text-white shadow-[0_0_25px_#ff336688] flex items-center justify-center"><span class="material-symbols-outlined text-2xl">call_end</span></button><span class="text-sm">End</span></div>
+</footer>
+</main>
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<script>
+(()=>{let seconds=0;const timer=document.querySelector('#timer');setInterval(()=>{seconds++;timer.textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')},1000);
+const host=document.querySelector('#scene');if(!window.THREE){host.innerHTML='<div class="h-full flex items-center justify-center text-cyan-200 text-xs mono">3D engine unavailable</div>';return}
+const W=host.clientWidth||320,H=host.clientHeight||320,scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(48,W/H,.1,1000);camera.position.z=155;
+const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(W,H);host.appendChild(renderer.domElement);
+const N=4200,geo=new THREE.BufferGeometry(),positions=new Float32Array(N*3),targets=new Float32Array(N*3),colors=new Float32Array(N*3),shapes=Array.from({length:8},()=>new Float32Array(N*3));
+for(let i=0;i<N;i++){let a=Math.random()*Math.PI*2,u=Math.random()*2-1,r=Math.random(),k=i*3;
+let x=0,y=0,z=0;
+if(i<2900){let t=Math.acos(u),ang=a,rx=23*Math.sin(t);x=rx*Math.cos(ang);y=34*Math.cos(t);z=rx*Math.sin(ang)*.7+8;if(i<700){let side=i%2?1:-1;x=side*11+(Math.random()-.5)*7;y=25+(Math.random()-.5)*5;z=20+Math.random()*3}else if(i<950){x=(Math.random()-.5)*16;y=9+(Math.random()-.5)*3;z=22}}
+else{let t=(i-2900)/1300,ang=a;x=Math.cos(ang)*(30+t*22);y=35-t*85;z=Math.sin(ang)*(20+t*12)}
+shapes[0][k]=x;shapes[0][k+1]=y;shapes[0][k+2]=z;
+let rr=34*Math.cbrt(r);shapes[1][k]=Math.cos(a)*rr;shapes[1][k+1]=Math.sin(a)*rr+8;shapes[1][k+2]=(Math.random()-.5)*22;
+let side=i%2?1:-1;shapes[2][k]=side*32+Math.cos(a)*rr*.5;shapes[2][k+1]=Math.sin(a)*rr;shapes[2][k+2]=Math.sin(a)*rr*.4;
+let th=Math.acos(u),ph=a,fold=1+.18*Math.sin(th*9)*Math.cos(ph*8);shapes[3][k]=Math.sin(th)*Math.cos(ph)*35*fold;shapes[3][k+1]=Math.cos(th)*29*fold;shapes[3][k+2]=Math.sin(th)*Math.sin(ph)*35*fold;
+let q=t=>(Math.cos(a)*(12+t*52));shapes[4][k]=q(r);shapes[4][k+1]=45-r*100;shapes[4][k+2]=Math.sin(a)*(12+r*45);
+let heartT=a,hr=2.4*Math.sqrt(r);shapes[5][k]=16*Math.pow(Math.sin(heartT),3)*hr/2;shapes[5][k+1]=13*Math.cos(heartT)*hr/2+8;shapes[5][k+2]=(Math.random()-.5)*25;
+let p=i/N*6*Math.PI;shapes[6][k]=Math.cos(p)*25;shapes[6][k+1]=(i/N-.5)*110;shapes[6][k+2]=Math.sin(p)*25;
+shapes[7][k]=Math.sin(th)*Math.cos(ph)*42;shapes[7][k+1]=Math.cos(th)*42;shapes[7][k+2]=Math.sin(th)*Math.sin(ph)*42;
+positions[k]=targets[k]=shapes[0][k];positions[k+1]=targets[k+1]=shapes[0][k+1];positions[k+2]=targets[k+2]=shapes[0][k+2];colors[k]=.1;colors[k+1]=.9;colors[k+2]=1}
+geo.setAttribute('position',new THREE.BufferAttribute(positions,3));geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+const mat=new THREE.PointsMaterial({size:2.5,vertexColors:true,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false});const cloud=new THREE.Points(geo,mat);scene.add(cloud);
+const palette=[[.05,.95,1],[.62,.25,1],[1,.5,.12],[.05,1,.58],[1,.2,.62]];let color=palette[0];
+function setShape(i){for(let j=0;j<N*3;j++)targets[j]=shapes[i][j];document.querySelectorAll('[data-shape]').forEach(b=>b.classList.toggle('active',+b.dataset.shape===i))}
+function setColor(i){color=palette[i];document.querySelectorAll('[data-color]').forEach(b=>b.classList.toggle('active',+b.dataset.color===i))}
+document.querySelectorAll('[data-shape]').forEach(b=>b.onclick=()=>{setShape(+b.dataset.shape);document.querySelector('#status').textContent='Morphing: '+b.textContent});
+document.querySelectorAll('[data-color]').forEach(b=>b.onclick=()=>setColor(+b.dataset.color));
+let start=performance.now();function frame(){requestAnimationFrame(frame);let t=(performance.now()-start)/1000;for(let i=0;i<N;i++){let k=i*3;positions[k]+=(targets[k]-positions[k])*.07;positions[k+1]+=(targets[k+1]-positions[k+1])*.07;positions[k+2]+=(targets[k+2]-positions[k+2])*.07;if(i>=950){positions[k]+=Math.sin(t*3+positions[k+1]*.05)*.025;positions[k+1]+=Math.cos(t*3+positions[k]*.05)*.025}colors[k]+=(color[0]-colors[k])*.04;colors[k+1]+=(color[1]-colors[k+1])*.04;colors[k+2]+=(color[2]-colors[k+2])*.04}geo.attributes.position.needsUpdate=true;geo.attributes.color.needsUpdate=true;cloud.rotation.y=Math.sin(t*.3)*.14;cloud.rotation.x=Math.cos(t*.2)*.04;renderer.render(scene,camera)}frame();
+new ResizeObserver(()=>{let w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}).observe(host);
+document.querySelector('#emotion').onclick=()=>{let i=(+(document.querySelector('.tab.active')?.dataset.shape||0)+1)%8;setShape(i);document.querySelector('#status').textContent='Expressive mode: '+document.querySelector('[data-shape="'+i+'"]').textContent};
+document.querySelector('#mute').onclick=()=>{let b=document.querySelector('#mute'),on=b.dataset.on!=='1';b.dataset.on=on?'1':'0';b.classList.toggle('active',on);document.querySelector('#micIcon').textContent=on?'mic_off':'mic';document.querySelector('#muteLabel').textContent=on?'Unmute':'Mute'};
+document.querySelector('#end').onclick=()=>{document.querySelector('#status').textContent='Call Terminated';document.querySelector('#end').disabled=true;document.querySelector('#end').style.opacity='.45'};
+setInterval(()=>{document.querySelectorAll('.bar').forEach(b=>b.style.height=(4+Math.random()*22)+'px')},100);
+setInterval(()=>{let s=document.querySelector('#status');if(!s.textContent.startsWith('Morphing')&&!s.textContent.startsWith('Expressive')&&s.textContent!=='Call Terminated')s.textContent=['Smiling / Listening','Speaking / Synthesizing','Listening (Expressive)','Smiling / Attentive'][Math.floor(Math.random()*4)]},4200);
+})();
+</script>
+</body></html>
