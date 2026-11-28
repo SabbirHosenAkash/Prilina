@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+<meta content="mobile_blank" name="shell-type"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300..700;1,300..700&amp;family=JetBrains+Mono:ital,wght@0,300..700;1,300..700&amp;family=Space+Grotesk:wght@400..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    @layer base {
+      html, body {
+        width: 100%;
+        min-height: 100%;
+        margin: 0;
+        padding: 0;
+        background-color: #09151d;
+        color: #d8e4f0;
+        overscroll-behavior: none;
+      }
+      .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+      .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+    
+    @keyframes holographicPulse {
+      0%, 100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 25px rgba(0, 242, 254, 0.45));
+      }
+      50% {
+        transform: scale(1.02);
+        filter: drop-shadow(0 0 35px rgba(0, 242, 254, 0.7));
+      }
+    }
+    
+    .holo-glow {
+      animation: holographicPulse 5s ease-in-out infinite;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "outline-variant": "#3a494b",
+            "primary-fixed": "#6ff6ff",
+            "on-secondary-fixed-variant": "#004a7a",
+            "inverse-surface": "#d8e4f0",
+            "on-primary-fixed-variant": "#004f53",
+            "on-secondary-fixed": "#001d34",
+            "error-container": "#93000a",
+            "inverse-primary": "#00696f",
+            "surface-bright": "#2f3b44",
+            "secondary-container": "#3196e6",
+            "on-surface-variant": "#b9cacb",
+            "surface-container": "#152129",
+            "primary-fixed-dim": "#00dce6",
+            "secondary": "#9bcbff",
+            "surface-container-low": "#111d25",
+            "secondary-fixed": "#d0e4ff",
+            "tertiary-fixed-dim": "#ffb2ba",
+            "on-primary-container": "#006a70",
+            "surface": "#09151d",
+            "on-secondary": "#003256",
+            "on-tertiary-fixed-variant": "#910030",
+            "on-tertiary": "#670020",
+            "on-primary-fixed": "#002022",
+            "surface-tint": "#00dce6",
+            "on-tertiary-fixed": "#400011",
+            "on-secondary-container": "#002c4b",
+            "secondary-fixed-dim": "#9bcbff",
+            "on-background": "#d8e4f0",
+            "surface-variant": "#2a363f",
+            "outline": "#849495",
+            "surface-container-high": "#202b34",
+            "tertiary-container": "#ffcfd3",
+            "surface-container-lowest": "#040f17",
+            "primary-container": "#00f2fe",
+            "on-surface": "#d8e4f0",
+            "tertiary-fixed": "#ffd9dc",
+            "on-error-container": "#ffdad6",
+            "surface-dim": "#09151d",
+            "on-primary": "#00373a",
+            "tertiary": "#fff5f5",
+            "error": "#ffb4ab",
+            "primary": "#e0fdff",
+            "background": "#09151d",
+            "surface-container-highest": "#2a363f",
+            "on-tertiary-container": "#c00043",
+            "inverse-on-surface": "#26323b",
+            "on-error": "#690005"
+          },
+          borderRadius: {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          spacing: {
+            "gutter": "1.5rem",
+            "margin": "2.5rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-2xl": "4rem",
+            "space-lg": "1.5rem",
+            "gutter-mobile": "1rem",
+            "margin-mobile": "1.25rem",
+            "space-md": "1rem",
+            "space-xl": "2.5rem"
+          },
+          fontFamily: {
+            "body-sm": ["Hanken Grotesk"],
+            "headline-lg": ["Space Grotesk"],
+            "label-sm": ["JetBrains Mono"],
+            "headline-xl": ["Space Grotesk"],
+            "headline-xl-mobile": ["Space Grotesk"],
+            "label-md": ["JetBrains Mono"],
+            "label-lg": ["JetBrains Mono"],
+            "body-lg": ["Hanken Grotesk"],
+            "headline-md": ["Space Grotesk"],
+            "body-md": ["Hanken Grotesk"]
+          },
+          fontSize: {
+            "body-sm": ["0.8125rem", { lineHeight: "1.25rem", letterSpacing: "0.02em", fontWeight: "300" }],
+            "headline-lg": ["2rem", { lineHeight: "2.5rem", letterSpacing: "0.08em", fontWeight: "600" }],
+            "label-sm": ["0.625rem", { lineHeight: "0.875rem", letterSpacing: "0.22em", fontWeight: "400" }],
+            "headline-xl": ["3.5rem", { lineHeight: "4rem", letterSpacing: "0.15em", fontWeight: "700" }],
+            "headline-xl-mobile": ["2.25rem", { lineHeight: "2.75rem", letterSpacing: "0.1em", fontWeight: "700" }],
+            "label-md": ["0.75rem", { lineHeight: "1rem", letterSpacing: "0.18em", fontWeight: "400" }],
+            "label-lg": ["0.875rem", { lineHeight: "1.25rem", letterSpacing: "0.12em", fontWeight: "500" }],
+            "body-lg": ["1.125rem", { lineHeight: "1.75rem", letterSpacing: "0.02em", fontWeight: "400" }],
+            "headline-md": ["1.5rem", { lineHeight: "2rem", letterSpacing: "0.05em", fontWeight: "600" }],
+            "body-md": ["0.9375rem", { lineHeight: "1.5rem", letterSpacing: "0.01em", fontWeight: "400" }]
+          }
+        }
+      }
+    };
+  </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface flex flex-col min-h-screen relative selection:bg-primary-container selection:text-on-primary-container pt-safe pb-safe">
+<main class="flex-1 flex flex-col justify-between relative w-full bg-surface min-h-[884px]"><div class="flex flex-col w-full px-margin-mobile pb-space-lg gap-space-md select-none">
+<div class="flex items-center justify-between w-full pt-space-sm">
+<div class="flex flex-col gap-0.5">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary-container shadow-[0_0_10px_rgba(0,242,254,0.9)] animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-primary uppercase">PC LINK</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant pl-4">Stonic — Windows</span>
+</div>
+<div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container/80 backdrop-blur-md shadow-[0_0_16px_rgba(0,242,254,0.12)]">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed-dim"></span>
+<span class="font-label-md text-label-md text-primary tabular-nums" id="call-timer">00:45</span>
+</div>
+</div>
+<div class="relative flex items-center justify-center w-full h-[380px] py-space-xs">
+<div class="absolute w-72 h-72 rounded-full bg-primary-container/15 blur-3xl transition-all duration-700 pointer-events-none" id="holo-glow-halo"></div>
+<div class="relative w-full h-full max-w-[360px] flex items-center justify-center overflow-hidden bg-surface-container-lowest/40 rounded-3xl shadow-[0_0_40px_rgba(0,242,254,0.12)]">
+<!-- STITCH_THREEJS_START:ANIMATION_38 class="absolute inset-0 w-full h-full bg-transparent" -->
+<div class="absolute inset-0 w-full h-full bg-transparent" style="display:block;">
+<script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
+<div id="threejs-container-ANIMATION_38" style="width:100%;height:100%"></div>
+<script>
+(function() {
+  const container = document.getElementById('threejs-container-ANIMATION_38');
+  const devicePixelRatio = window.devicePixelRatio || 1;
+  const width = container.clientWidth || window.innerWidth || 390;
+const height = container.clientHeight || 420;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+camera.position.set(0, 2, 160);
+
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "high-performance" });
+renderer.setSize(width, height);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+container.appendChild(renderer.domElement);
+
+// Total 9,200 High-Density Distinct Female Holographic 3D Particles
+const particleCount = 9200;
+const geometry = new THREE.BufferGeometry();
+
+const posArray = new Float32Array(particleCount * 3);
+const targetArray = new Float32Array(particleCount * 3);
+const colors = new Float32Array(particleCount * 3);
+const targetColors = new Float32Array(particleCount * 3);
+
+// 12 Distinct Clearly Recognizable Female Characters & Emotions:
+// 0: Prilina Joyful (Radiant full smile, sparkling eyes)
+// 1: Romantic Aura (Gentle head tilt, heart aura, soft smile)
+// 2: Playful Winking (One winking eye, playful smirk)
+// 3: Curious / Thoughtful (Raised arched brow, tilted inquisitive gaze)
+// 4: Calm / Serene (Graceful relaxed eyes, meditative aura)
+// 5: Confident Queen (Regal posture, high cheekbones, tiara/halo crown)
+// 6: Cheerful Laugh (Open mouth joyous laugh, expressive crinkled eyes)
+// 7: Shy & Tender (Slight downward modest gaze, delicate smile)
+// 8: Dreamy Stardust (Floating ethereal starry aura, flowing hair)
+// 9: Focused Cyber (Sharp analytical gaze, cybernetic visor ring)
+// 10: Singing Melody (Formed round singing mouth, harmonic sound aura)
+// 11: Goddess Halo (Celestial radiant crown halo, symmetrical serenity)
+
+const numCharacters = 12;
+const charStructures = [];
+for (let c = 0; c < numCharacters; c++) {
+  charStructures.push(new Float32Array(particleCount * 3));
+}
+
+// Color Themes
+const colorThemes = [
+  { r1: 0.08, g1: 0.94, b1: 1.0, r2: 0.95, g2: 0.99, b2: 1.0 }, // 0: Cyan Crystal
+  { r1: 0.70, g1: 0.25, b1: 1.0, r2: 0.98, g2: 0.60, b2: 1.0 }, // 1: Electric Violet
+  { r1: 1.0, g1: 0.55, b1: 0.15, r2: 1.0, g2: 0.95, b2: 0.50 }, // 2: Warm Solar Amber
+  { r1: 0.05, g1: 1.0, b1: 0.65, r2: 0.85, g2: 1.0, b2: 0.95 }, // 3: Emerald Neon
+  { r1: 1.0, g1: 0.22, b1: 0.65, r2: 0.35, g2: 0.92, b2: 1.0 }  // 4: Synthwave Rose
+];
+
+// Helper to construct highly identifiable, realistic female facial features
+for (let c = 0; c < numCharacters; c++) {
+  const arr = charStructures[c];
+  
+  // Subtle character-specific head angles & expressions
+  let headTilt = 0.05;
+  if (c === 1) headTilt = 0.14; // Romantic tilt
+  if (c === 2) headTilt = -0.09; // Playful tilt
+  if (c === 3) headTilt = 0.12; // Curious tilt
+  if (c === 7) headTilt = -0.08; // Shy modest tilt
+
+  for (let i = 0; i < particleCount; i++) {
+    const i3 = i * 3;
+    let fx = 0, fy = 0, fz = 0;
+
+    if (i < 1600) {
+      // === 1. ULTRA-CLEAR FEMALE EYES, IRISES & LASHES ===
+      const side = (i % 2 === 0) ? -1 : 1; // Left or Right
+      const eyeSub = Math.floor(i / 2) % 800;
+      const eyeX = side * 11.8;
+      const eyeY = 19.5;
+      const eyeZ = 16.8;
+
+      if (eyeSub < 220) {
+        // Almond shaped eyelid contour & fine upper lashes
+        const t = (eyeSub / 220) * Math.PI * 2;
+        let hScale = 2.4;
+        if (c === 2 && side === 1) hScale = 0.28; // Playful wink on right eye
+        if (c === 4 || c === 7) hScale = 1.1; // Soft lowered tranquil eyes
+        if (c === 6) hScale = 1.8; // Joyful laughing crinkled eyes
+
+        fx = eyeX + Math.cos(t) * 5.4;
+        fy = eyeY + Math.sin(t) * hScale + (fx - eyeX) * side * 0.12; // Feminine cat-eye upward flick
+        fz = eyeZ + Math.cos(t) * 1.6;
+        if (Math.sin(t) > 0.15) {
+          // Lush eyelashes
+          fy += Math.random() * 1.3;
+          fz += 0.8;
+        }
+      } else if (eyeSub < 440) {
+        // Glowing iris ring & pupil core
+        const ang = Math.random() * Math.PI * 2;
+        const rad = Math.sqrt(Math.random()) * 2.3;
+        const isWink = (c === 2 && side === 1);
+        fx = eyeX + Math.cos(ang) * (isWink ? 0.4 : rad);
+        fy = eyeY + Math.sin(ang) * (isWink ? 0.2 : rad);
+        fz = eyeZ + 2.0;
+      } else {
+        // Well-defined feminine arched eyebrows
+        const browT = (eyeSub - 440) / 360;
+        const span = (browT - 0.5) * 13.5;
+        let arch = Math.sin(browT * Math.PI * 0.88) * 3.6 - (browT > 0.65 ? (browT - 0.65) * 4.4 : 0);
+        if (c === 3 && side === 1) arch += 2.4; // Curious one-eyebrow raised
+        if (c === 7) arch -= 0.6; // Shy softer brow
+        if (c === 5) arch += 1.2; // Confident sharp brow
+
+        fx = eyeX + span * 0.94;
+        fy = 25.8 + arch + (Math.random() - 0.5) * 1.1;
+        fz = 18.0 - Math.abs(span) * 0.38 + (Math.random() - 0.5) * 0.8;
+      }
+    } else if (i < 3000) {
+      // === 2. BEAUTIFULLY DEFINED FEMALE LIPS & SMILING CONTOUR ===
+      const lipIdx = i - 1600;
+      const t = lipIdx / 1400; // 0 to 1
+      let span = (t - 0.5) * 17.5;
+      let smileCurve = Math.cos((t - 0.5) * Math.PI) * 2.4;
+      let cornerLift = Math.pow(Math.abs(t - 0.5) * 2, 2.5) * 2.0;
+      let mouthOpen = 0;
+
+      if (c === 0 || c === 6) {
+        // Radiantly smiling with visible white teeth
+        smileCurve *= 1.4;
+        mouthOpen = (c === 6) ? 3.4 : 1.8;
+      } else if (c === 2) {
+        // Playful smirk
+        cornerLift += (t - 0.5) * 2.2;
+      } else if (c === 10) {
+        // Singing mouth
+        span *= 0.65;
+        mouthOpen = 3.6;
+      } else if (c === 7) {
+        // Shy delicate subtle smile
+        smileCurve *= 0.7;
+      }
+
+      const isTeeth = (mouthOpen > 1.2 && lipIdx % 4 === 0 && Math.abs(span) < 7.0);
+      const isUpper = (lipIdx % 2 === 0);
+
+      fx = span * 0.88;
+      if (isTeeth) {
+        fy = 3.4 + (Math.random() - 0.5) * 1.2;
+        fz = 20.2 - Math.abs(span) * 0.35;
+      } else if (isUpper) {
+        const cupid = Math.sin(t * Math.PI * 4) * 0.95 * (Math.abs(span) < 5.0 ? 1 : 0);
+        fy = 4.2 + mouthOpen * 0.4 + smileCurve * 0.28 + cornerLift + cupid;
+        fz = 20.6 - Math.abs(span) * 0.52;
+      } else {
+        const fuller = Math.cos((t - 0.5) * Math.PI) * 2.5;
+        fy = 1.2 - mouthOpen * 0.5 + smileCurve * 0.15 + cornerLift - fuller;
+        fz = 20.4 - Math.abs(span) * 0.48;
+      }
+      fx += (Math.random() - 0.5) * 0.4;
+      fy += (Math.random() - 0.5) * 0.4;
+    } else if (i < 3800) {
+      // === 3. SLENDER FEMININE NOSE BRIDGE & REFINED NOSE TIP ===
+      const nIdx = i - 3000;
+      const t = nIdx / 800;
+      if (t < 0.62) {
+        const yP = 22.8 - t * 16.5;
+        const bW = 1.0 + t * 2.2;
+        fx = (Math.random() - 0.5) * bW;
+        fy = yP;
+        fz = 17.2 + t * 6.5;
+      } else {
+        const tipT = (t - 0.62) / 0.38;
+        const nAng = Math.random() * Math.PI * 2;
+        const nR = Math.random() * 3.6;
+        fx = Math.cos(nAng) * nR * 1.05;
+        fy = 8.2 - tipT * 2.2 + (Math.random() - 0.5) * 1.3;
+        fz = 23.5 - Math.abs(fx) * 0.75 - tipT * 1.8;
+      }
+    } else if (i < 5800) {
+      // === 4. HIGH CHEEKBONES, SOFT ROUNDED APIC CHEEKS & V-LINE CHIN ===
+      const u = Math.random() * Math.PI;
+      const v = (Math.random() - 0.5) * Math.PI * 0.96;
+      let wFace = 16.2;
+      if (u < 0.35) {
+        wFace = 14.8 + u * 4.0; // Forehead
+      } else if (u < 0.56) {
+        wFace = 17.2 + Math.sin((u - 0.35) / 0.21 * Math.PI) * 2.2; // Prominent high cheekbones
+      } else {
+        wFace = 17.2 - Math.pow((u - 0.56) / 0.44, 1.38) * 8.6; // Soft tapered feminine chin
+      }
+      fx = Math.sin(u) * Math.sin(v) * wFace;
+      fy = 11.2 + Math.cos(u) * 22.2;
+
+      // Realistic smiling apple cheek depth
+      const cheekBulge = (u > 0.35 && u < 0.65) ? Math.cos(v * 1.5) * 2.8 : 0;
+      const chinBulge = (u > 0.86) ? 2.0 : 0;
+      fz = Math.sin(u) * Math.cos(v) * 14.8 + cheekBulge + chinBulge + 2.8;
+    } else if (i < 7600) {
+      // === 5. NATURAL VOLUMINOUS FEMALE HAIR CASCADING OVER SHOULDERS ===
+      const hIdx = i - 5800;
+      const side = (hIdx % 2 === 0) ? -1 : 1;
+      const strandT = (hIdx / 1800); // 0 (crown) to 1 (past shoulders)
+      let waveAmp = 5.2;
+      if (c === 8 || c === 1) waveAmp = 8.5; // Flowing wavy hair
+      if (c === 5 || c === 9) waveAmp = 2.8; // Sleek elegant hair
+      const wave = Math.sin(strandT * Math.PI * 3.6) * waveAmp;
+      const crownR = 19.8 + strandT * 19.5;
+
+      fx = side * (crownR * 0.88 + wave * 0.55 + (Math.random() - 0.5) * 5.0);
+      fy = 38.0 - strandT * 70.0 + (Math.random() - 0.5) * 4.2;
+      fz = (Math.random() - 0.5) * 22.0 - strandT * 11.0 + 3.2;
+    } else if (i < 8500) {
+      // === 6. SLENDER GRACEFUL NECK, COLLARBONE & SHOULDER SLOPE ===
+      const span = (Math.random() - 0.5) * 124;
+      const isNeck = Math.abs(span) < 13.8;
+      if (isNeck) {
+        fx = span * 0.85;
+        fy = -10.0 - Math.random() * 14.2;
+        fz = (Math.random() - 0.5) * 11.5 + 4.0;
+      } else {
+        fx = span;
+        const shoulderFall = -Math.pow(Math.abs(span) / 44, 1.8) * 17.5;
+        fy = -23.0 + shoulderFall + (Math.random() - 0.5) * 10.0;
+        fz = (Math.random() - 0.5) * 20.0;
+      }
+    } else {
+      // === 7. CHARACTER-SPECIFIC AURA, TIARA, CROWN, HEARTS OR CYBER VISOR ===
+      const aIdx = i - 8500;
+      const th = (aIdx / 700) * Math.PI * 2;
+      if (c === 1) {
+        // Romantic Heart Halo
+        const hx = 16 * Math.pow(Math.sin(th), 3) * 3.2;
+        const hy = (13 * Math.cos(th) - 5 * Math.cos(2 * th) - 2 * Math.cos(3 * th) - Math.cos(4 * th)) * 3.2;
+        fx = hx; fy = 12 + hy; fz = -8 + (Math.random() - 0.5) * 10;
+      } else if (c === 5 || c === 11) {
+        // Goddess Tiara / Celestial Radiant Crown
+        const r = 38 + (Math.random() - 0.5) * 5;
+        fx = Math.cos(th) * r;
+        fy = 35 + Math.sin(th) * 10 + (Math.cos(th * 5) > 0 ? 5 : 0);
+        fz = Math.sin(th) * 16 - 6;
+      } else if (c === 9) {
+        // Cyber Visor Ring around Eyes
+        fx = Math.cos(th) * 22;
+        fy = 19.5 + Math.sin(th * 4) * 1.5;
+        fz = 20.5 + Math.sin(th) * 6;
+      } else {
+        // Radiant Floating Stardust Halo
+        const r = 56 + Math.random() * 24;
+        fx = Math.cos(th) * r * 0.85;
+        fy = 12 + Math.sin(th) * r * 0.85;
+        fz = (Math.random() - 0.5) * 28;
+      }
+    }
+
+    // Apply feminine tilt
+    arr[i3] = fx * Math.cos(headTilt) - fy * Math.sin(headTilt);
+    arr[i3 + 1] = fx * Math.sin(headTilt) + fy * Math.cos(headTilt);
+    arr[i3 + 2] = fz;
+  }
+}
+
+// Initial state: Joyful Female Human Character 0
+for (let i = 0; i < particleCount; i++) {
+  const i3 = i * 3;
+  posArray[i3] = charStructures[0][i3];
+  posArray[i3 + 1] = charStructures[0][i3 + 1];
+  posArray[i3 + 2] = charStructures[0][i3 + 2];
+  targetArray[i3] = posArray[i3];
+  targetArray[i3 + 1] = posArray[i3 + 1];
+  targetArray[i3 + 2] = posArray[i3 + 2];
+
+  // Highlights on eyes, lips, nose for vivid recognition
+  const isFacialFocal = (i < 3800);
+  colors[i3] = isFacialFocal ? 0.94 : 0.08;
+  colors[i3 + 1] = isFacialFocal ? 0.99 : 0.92;
+  colors[i3 + 2] = 1.0;
+  targetColors[i3] = colors[i3];
+  targetColors[i3 + 1] = colors[i3 + 1];
+  targetColors[i3 + 2] = colors[i3 + 2];
+}
+
+geometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+// Particle Texture
+const c = document.createElement('canvas');
+c.width = 64; c.height = 64;
+const ctx = c.getContext('2d');
+const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+grad.addColorStop(0, 'rgba(255,255,255,1)');
+grad.addColorStop(0.25, 'rgba(190,250,255,0.95)');
+grad.addColorStop(0.6, 'rgba(0,215,255,0.4)');
+grad.addColorStop(1, 'rgba(0,0,0,0)');
+ctx.fillStyle = grad;
+ctx.fillRect(0, 0, 64, 64);
+const particleTexture = new THREE.CanvasTexture(c);
+
+const material = new THREE.PointsMaterial({
+  size: 3.2,
+  vertexColors: true,
+  transparent: true,
+  opacity: 0.96,
+  map: particleTexture,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
+});
+
+const particleSystem = new THREE.Points(geometry, material);
+scene.add(particleSystem);
+
+let activeAction = 'idle';
+let actionTimer = 0;
+
+window.__switchHoloStructure = function(index) {
+  const chosen = charStructures[index % charStructures.length];
+  for (let i = 0; i < particleCount * 3; i++) {
+    targetArray[i] = chosen[i];
+  }
+};
+
+window.__setHoloColorTheme = function(themeIndex) {
+  const t = colorThemes[themeIndex % colorThemes.length];
+  for (let i = 0; i < particleCount; i++) {
+    const i3 = i * 3;
+    const isFacialFocal = (i < 3800);
+    targetColors[i3] = isFacialFocal ? 0.96 : t.r1;
+    targetColors[i3 + 1] = isFacialFocal ? 1.0 : t.g1;
+    targetColors[i3 + 2] = isFacialFocal ? 1.0 : t.b1;
+  }
+};
+
+window.__triggerHoloAction = function(action) {
+  activeAction = action || 'nod';
+  actionTimer = 2.0;
+};
+
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = clock.getDelta();
+  const time = clock.getElapsedTime();
+  if (actionTimer > 0) actionTimer = Math.max(0, actionTimer - dt);
+
+  // Natural human micro-movements: head breathing & gentle conversational tilt
+  const nodEffect = (activeAction === 'nod' && actionTimer > 0) ? Math.sin(time * 10) * 0.12 : 0;
+  particleSystem.rotation.y = Math.sin(time * 0.42) * 0.13;
+  particleSystem.rotation.x = Math.cos(time * 0.3) * 0.04 + nodEffect;
+  particleSystem.rotation.z = Math.sin(time * 0.22) * 0.02;
+
+  const positions = geometry.attributes.position.array;
+  const colArr = geometry.attributes.color.array;
+
+  for (let i = 0; i < particleCount; i++) {
+    const i3 = i * 3;
+
+    positions[i3] += (targetArray[i3] - positions[i3]) * 0.085;
+    positions[i3 + 1] += (targetArray[i3 + 1] - positions[i3 + 1]) * 0.085;
+    positions[i3 + 2] += (targetArray[i3 + 2] - positions[i3 + 2]) * 0.085;
+
+    colArr[i3] += (targetColors[i3] - colArr[i3]) * 0.06;
+    colArr[i3 + 1] += (targetColors[i3 + 1] - colArr[i3 + 1]) * 0.06;
+    colArr[i3 + 2] += (targetColors[i3 + 2] - colArr[i3 + 2]) * 0.06;
+
+    // Responsive lifelike animations:
+    // 1. Natural talking lip sync flutter
+    if (i >= 1600 && i < 3000) {
+      positions[i3 + 1] += Math.sin(time * 5.6 + i * 0.2) * 0.16;
+    }
+    // 2. Eye blink flutter
+    else if (i < 1600) {
+      const blink = Math.sin(time * 1.7);
+      if (blink > 0.96) {
+        positions[i3 + 1] -= 0.55;
+      }
+    }
+    // 3. Flowing hair wave
+    else if (i >= 5800 && i < 7600) {
+      positions[i3] += Math.sin(time * 2.8 + positions[i3 + 1] * 0.05) * 0.045;
+    }
+  }
+
+  geometry.attributes.position.needsUpdate = true;
+  geometry.attributes.color.needsUpdate = true;
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', () => {
+  const w = container.clientWidth || window.innerWidth || 390;
+  const h = container.clientHeight || 420;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+});
+})();
+</script>
+</div>
+<!-- STITCH_THREEJS_END:ANIMATION_38 -->
+<svg class="absolute inset-0 w-full h-full pointer-events-none opacity-60" fill="none" viewbox="0 0 256 256">
+<circle cx="128" cy="128" r="122" stroke="#00f2fe" stroke-dasharray="3 6" stroke-opacity="0.22" stroke-width="1"></circle>
+<circle cx="128" cy="128" r="102" stroke="#00f2fe" stroke-opacity="0.14" stroke-width="1"></circle>
+<circle cx="128" cy="128" r="76" stroke="#9bcbff" stroke-dasharray="2 8" stroke-opacity="0.12" stroke-width="1"></circle>
+<line stroke="#00f2fe" stroke-opacity="0.45" stroke-width="1.2" x1="128" x2="128" y1="4" y2="24"></line>
+<line stroke="#00f2fe" stroke-opacity="0.45" stroke-width="1.2" x1="128" x2="128" y1="232" y2="252"></line>
+<line stroke="#00f2fe" stroke-opacity="0.45" stroke-width="1.2" x1="4" x2="24" y1="128" y2="128"></line>
+<line stroke="#00f2fe" stroke-opacity="0.45" stroke-width="1.2" x1="232" x2="252" y1="128" y2="128"></line>
+<path d="M36 36 L48 48 M220 36 L208 48 M36 220 L48 208 M220 220 L208 208" stroke="#00f2fe" stroke-opacity="0.3" stroke-width="1"></path>
+</svg>
+</div>
+</div>
+<div class="w-full overflow-x-auto no-scrollbar py-1">
+<div class="flex items-center gap-2 w-max px-1" id="emotion-pill-bar">
+<button class="emotion-tab px-3.5 py-1.5 rounded-full font-label-sm text-label-sm transition-all bg-primary-container text-on-primary-container font-semibold shadow-[0_0_12px_rgba(0,242,254,0.45)]" data-emotion-index="0" type="button">Joyful</button>
+<button class="emotion-tab px-3.5 py-1.5 rounded-full font-label-sm text-label-sm transition-all bg-surface-container/70 text-on-surface-variant" data-emotion-index="1" type="button">Romantic</button>
+<button class="emotion-tab px-3.5 py-1.5 rounded-full font-label-sm text-label-sm transition-all bg-surface-container/70 text-on-surface-variant" data-emotion-index="2" type="button">Playful</button>
+<button class="emotion-tab px-3.5 py-1.5 rounded-full font-label-sm text-label-sm transition-all bg-surface-container/70 text-on-surface-variant" data-emotion-index="3" type="button">Curious</button>
+<button class="emotion-tab px-3.5 py-1.5 rounded-full font-label-sm text-label-sm transition-all bg-surface-container/70 text-on-surface-variant" data-emotion-index="4" type="button">Calm</button>
+<button class="emotion-tab px-3.5 py-1.5 rounded-full font-label-sm text-label-sm transition-all bg-surface-container/70 text-on-surface-variant" data-emotion-index="5" type="button">Confident</button>
+<button class="emotion-tab px-3.5 py-1.5 rounded-full font-label-sm text-label-sm transition-all bg-surface-container/70 text-on-surface-variant" data-emotion-index="6" type="button">Laugh</button>
+<button class="emotion-tab px-3.5 py-1.5 rounded-full font-label-sm text-label-sm transition-all bg-surface-container/70 text-on-surface-variant" data-emotion-index="7" type="button">Shy</button>
+<button class="emotion-tab px-3.5 py-1.5 rounded-full font-label-sm text-label-sm transition-all bg-surface-container/70 text-on-surface-variant" data-emotion-index="8" type="button">Dreamy</button>
+<button class="emotion-tab px-3.5 py-1.5 rounded-full font-label-sm text-label-sm transition-all bg-surface-container/70 text-on-surface-variant" data-emotion-index="9" type="button">Cyber</button>
+<button class="emotion-tab px-3.5 py-1.5 rounded-full font-label-sm text-label-sm transition-all bg-surface-container/70 text-on-surface-variant" data-emotion-index="10" type="button">Singing</button>
+<button class="emotion-tab px-3.5 py-1.5 rounded-full font-label-sm text-label-sm transition-all bg-surface-container/70 text-on-surface-variant" data-emotion-index="11" type="button">Goddess</button>
+</div>
+</div>
+<div class="flex items-center justify-center gap-2 flex-wrap">
+<button class="theme-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-sm text-label-sm transition-all bg-primary-container/20 text-primary shadow-[0_0_10px_rgba(0,242,254,0.25)]" data-theme-index="0" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+      CYAN
+    </button>
+<button class="theme-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-sm text-label-sm transition-all bg-surface-container/60 text-on-surface-variant" data-theme-index="1" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary-container"></span>
+      VIOLET
+    </button>
+<button class="theme-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-sm text-label-sm transition-all bg-surface-container/60 text-on-surface-variant" data-theme-index="2" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>
+      AMBER
+    </button>
+<button class="theme-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-sm text-label-sm transition-all bg-surface-container/60 text-on-surface-variant" data-theme-index="3" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed-dim"></span>
+      EMERALD
+    </button>
+<button class="theme-pill flex items-center gap-1.5 px-2.5 py-1 rounded-full font-label-sm text-label-sm transition-all bg-surface-container/60 text-on-surface-variant" data-theme-index="4" type="button">
+<span class="w-1.5 h-1.5 rounded-full bg-error"></span>
+      SYNTH
+    </button>
+</div>
+<div class="flex flex-col items-center text-center gap-1.5 pt-space-xs">
+<h1 class="font-headline-xl-mobile text-headline-xl-mobile text-primary tracking-[0.22em] uppercase">PRILINA</h1>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase">PRILINA AI — NEURAL CORE V4.2</p>
+<div class="inline-flex items-center gap-2 px-3 py-1 mt-1 rounded-full bg-surface-container/80 backdrop-blur-md">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container shadow-[0_0_8px_rgba(0,242,254,0.8)] animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-primary" id="status-text">Joyful / Listening</span>
+</div>
+<div class="flex items-center justify-center gap-1 h-7 mt-2 px-4" id="waveform-matrix">
+<span class="bar w-1 h-2 rounded-full bg-gradient-to-t from-secondary-container to-primary-container transition-all duration-75"></span>
+<span class="bar w-1 h-4 rounded-full bg-gradient-to-t from-secondary-container to-primary-container transition-all duration-75"></span>
+<span class="bar w-1 h-3 rounded-full bg-gradient-to-t from-secondary-container to-primary-container transition-all duration-75"></span>
+<span class="bar w-1 h-6 rounded-full bg-gradient-to-t from-secondary-container to-primary-container transition-all duration-75"></span>
+<span class="bar w-1 h-4 rounded-full bg-gradient-to-t from-secondary-container to-primary-container transition-all duration-75"></span>
+<span class="bar w-1 h-5 rounded-full bg-gradient-to-t from-secondary-container to-primary-container transition-all duration-75"></span>
+<span class="bar w-1 h-3 rounded-full bg-gradient-to-t from-secondary-container to-primary-container transition-all duration-75"></span>
+<span class="bar w-1 h-6 rounded-full bg-gradient-to-t from-secondary-container to-primary-container transition-all duration-75"></span>
+<span class="bar w-1 h-4 rounded-full bg-gradient-to-t from-secondary-container to-primary-container transition-all duration-75"></span>
+<span class="bar w-1 h-2 rounded-full bg-gradient-to-t from-secondary-container to-primary-container transition-all duration-75"></span>
+<span class="bar w-1 h-5 rounded-full bg-gradient-to-t from-secondary-container to-primary-container transition-all duration-75"></span>
+<span class="bar w-1 h-3 rounded-full bg-gradient-to-t from-secondary-container to-primary-container transition-all duration-75"></span>
+</div>
+</div>
+<div class="flex flex-col items-center gap-space-md pt-space-sm">
+<p class="font-body-sm text-body-sm text-on-surface-variant/80">Keep this screen open during the call.</p>
+<div class="flex items-center justify-center gap-space-lg">
+<div class="flex flex-col items-center gap-1.5">
+<button class="w-16 h-16 rounded-full bg-surface-container/80 backdrop-blur-md text-primary flex items-center justify-center shadow-[0_0_20px_rgba(0,242,254,0.18)] active:scale-95 transition-all" id="mute-toggle-btn" type="button">
+<span class="material-symbols-outlined" id="mute-icon">mic</span>
+</button>
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="mute-label">Mute</span>
+</div>
+<div class="flex flex-col items-center gap-1.5">
+<button class="w-16 h-16 rounded-full bg-surface-container/80 backdrop-blur-md text-primary-container flex items-center justify-center shadow-[0_0_22px_rgba(0,242,254,0.3)] active:scale-95 transition-all" id="modulate-btn" type="button">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</button>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Emotion</span>
+</div>
+<div class="flex flex-col items-center gap-1.5">
+<button class="w-16 h-16 rounded-full bg-error-container text-on-error-container flex items-center justify-center shadow-[0_0_28px_rgba(255,51,102,0.55)] active:scale-95 transition-all" id="end-call-btn" type="button">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">call_end</span>
+</button>
+<span class="font-label-sm text-label-sm text-error">End</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function () {
+    const emotions = [
+      'Joyful', 'Romantic', 'Playful', 'Curious', 'Calm',
+      'Confident', 'Laugh', 'Shy', 'Dreamy', 'Cyber',
+      'Singing', 'Goddess'
+    ];
+    let activeEmotion = 0;
+
+    const emotionTabs = document.querySelectorAll('.emotion-tab');
+    const statusText = document.getElementById('status-text');
+
+    function selectEmotion(index) {
+      activeEmotion = index % emotions.length;
+      emotionTabs.forEach((tab, i) => {
+        if (i === activeEmotion) {
+          tab.className = 'emotion-tab px-3.5 py-1.5 rounded-full font-label-sm text-label-sm transition-all bg-primary-container text-on-primary-container font-semibold shadow-[0_0_12px_rgba(0,242,254,0.45)]';
+          tab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        } else {
+          tab.className = 'emotion-tab px-3.5 py-1.5 rounded-full font-label-sm text-label-sm transition-all bg-surface-container/70 text-on-surface-variant';
+        }
+      });
+      if (statusText) {
+        statusText.textContent = emotions[activeEmotion] + ' / Listening';
+      }
+      if (typeof window.__switchHoloStructure === 'function') {
+        window.__switchHoloStructure(activeEmotion);
+      }
+    }
+
+    emotionTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const idx = parseInt(tab.getAttribute('data-emotion-index'), 10);
+        selectEmotion(idx);
+      });
+    });
+
+    const themePills = document.querySelectorAll('.theme-pill');
+    themePills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const idx = parseInt(pill.getAttribute('data-theme-index'), 10);
+        themePills.forEach((p, i) => {
+          if (i === idx) {
+            p.classList.remove('bg-surface-container/60', 'text-on-surface-variant');
+            p.classList.add('bg-primary-container/20', 'text-primary', 'shadow-[0_0_10px_rgba(0,242,254,0.25)]');
+          } else {
+            p.classList.add('bg-surface-container/60', 'text-on-surface-variant');
+            p.classList.remove('bg-primary-container/20', 'text-primary', 'shadow-[0_0_10px_rgba(0,242,254,0.25)]');
+          }
+        });
+        if (typeof window.__setHoloColorTheme === 'function') {
+          window.__setHoloColorTheme(idx);
+        }
+      });
+    });
+
+    const modulateBtn = document.getElementById('modulate-btn');
+    if (modulateBtn) {
+      modulateBtn.addEventListener('click', () => {
+        if (typeof window.__triggerHoloAction === 'function') {
+          window.__triggerHoloAction('nod');
+        }
+        const next = (activeEmotion + 1) % emotions.length;
+        selectEmotion(next);
+      });
+    }
+
+    // Call Timer starting at 00:45
+    let seconds = 45;
+    const timerElem = document.getElementById('call-timer');
+    if (timerElem) {
+      setInterval(() => {
+        seconds++;
+        const mins = String(Math.floor(seconds / 60)).padStart(2, '0');
+        const secs = String(seconds % 60).padStart(2, '0');
+        timerElem.textContent = `${mins}:${secs}`;
+      }, 1000);
+    }
+
+    // Audio Equalizer Waveform Animation
+    const bars = document.querySelectorAll('#waveform-matrix .bar');
+    const haloGlow = document.getElementById('holo-glow-halo');
+    let isSpeaking = false;
+    setInterval(() => {
+      isSpeaking = Math.random() > 0.45;
+      if (haloGlow) {
+        haloGlow.style.opacity = isSpeaking ? '0.35' : '0.15';
+        haloGlow.style.transform = isSpeaking ? 'scale(1.1)' : 'scale(1)';
+      }
+    }, 3000);
+
+    setInterval(() => {
+      bars.forEach(bar => {
+        const heightMultiplier = isSpeaking ? Math.random() * 22 + 4 : Math.random() * 8 + 2;
+        bar.style.height = `${Math.max(2, heightMultiplier)}px`;
+      });
+    }, 80);
+
+    // Mute Button Toggle
+    const muteBtn = document.getElementById('mute-toggle-btn');
+    const muteIcon = document.getElementById('mute-icon');
+    const muteLabel = document.getElementById('mute-label');
+    let isMuted = false;
+
+    if (muteBtn && muteIcon && muteLabel) {
+      muteBtn.addEventListener('click', () => {
+        isMuted = !isMuted;
+        if (isMuted) {
+          muteIcon.textContent = 'mic_off';
+          muteBtn.classList.add('bg-error-container', 'text-on-error-container', 'shadow-[0_0_16px_rgba(255,180,171,0.4)]');
+          muteBtn.classList.remove('text-primary');
+          muteLabel.textContent = 'Unmute';
+        } else {
+          muteIcon.textContent = 'mic';
+          muteBtn.classList.remove('bg-error-container', 'text-on-error-container', 'shadow-[0_0_16px_rgba(255,180,171,0.4)]');
+          muteBtn.classList.add('text-primary');
+          muteLabel.textContent = 'Mute';
+        }
+      });
+    }
+
+    // End Call Feedback
+    const endBtn = document.getElementById('end-call-btn');
+    if (endBtn) {
+      endBtn.addEventListener('click', () => {
+        if (statusText) statusText.textContent = 'Disconnecting Core...';
+        endBtn.style.opacity = '0.5';
+        setTimeout(() => {
+          if (statusText) statusText.textContent = 'Call Terminated';
+        }, 700);
+      });
+    }
+  })();
+</script></main>
+</body></html>
