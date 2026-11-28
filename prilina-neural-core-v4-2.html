@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09151d">
+<title>PRILINA — Neural Core V4.2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Material+Symbols+Outlined" rel="stylesheet">
+<style>
+:root{--bg:#09151d;--panel:#111d25;--cyan:#00f2fe;--text:#d8e4f0;--muted:#91a8b4;--accent:#00f2fe;--glow:rgba(0,242,254,.24}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:"Hanken Grotesk",sans-serif}body{min-height:100dvh;overflow-x:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}.app{width:min(100%,520px);min-height:100dvh;margin:auto;padding:18px 20px 26px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}.top{display:flex;align-items:center;justify-content:space-between}.pc{font:11px "JetBrains Mono";letter-spacing:3px;color:var(--accent)}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);margin-right:8px;animation:blink 1.5s infinite}.device{font-size:12px;color:var(--muted);margin:5px 0 0 15px}.timer{font:12px "JetBrains Mono";letter-spacing:2px;border:1px solid #24414a;border-radius:30px;padding:9px 14px;color:var(--accent);background:#101f28}.visual{width:min(78vw,330px);aspect-ratio:1;margin:2px auto 0;position:relative;border-radius:50%;background:radial-gradient(circle,rgba(0,242,254,.10),rgba(4,15,23,.7) 65%);box-shadow:0 0 55px var(--glow);overflow:hidden}.visual:before,.visual:after{content:"";position:absolute;inset:4%;border:1px dashed rgba(0,242,254,.28);border-radius:50%;animation:spin 30s linear infinite;pointer-events:none}.visual:after{inset:15%;border-style:solid;border-color:rgba(0,242,254,.13);animation-direction:reverse;animation-duration:22s}#holo{width:100%;height:100%;display:block;position:relative;z-index:1}.emotion-list{display:flex;gap:8px;overflow-x:auto;padding:5px 1px 9px;scrollbar-width:none}.emotion-list::-webkit-scrollbar{display:none}.chip{white-space:nowrap;padding:9px 14px;border-radius:30px;background:#15252e;color:var(--muted);font:10px "JetBrains Mono";letter-spacing:1px;border:1px solid #233942}.chip.active{background:var(--accent);color:#00272a;box-shadow:0 0 16px var(--glow);font-weight:700}.themes{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}.theme{border:1px solid #263e48;border-radius:30px;padding:7px 10px;background:#111e27;color:var(--muted);font:10px "JetBrains Mono";letter-spacing:1px}.theme.active{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent)}.identity{text-align:center}.identity h1{font:700 clamp(34px,10vw,48px) "Space Grotesk";letter-spacing:.22em;color:#e0fdff;margin:0 0 3px;text-shadow:0 0 22px var(--glow)}.sub{font:10px "JetBrains Mono";letter-spacing:2px;color:var(--muted)}.status{display:inline-flex;align-items:center;gap:8px;margin-top:13px;padding:7px 13px;border-radius:30px;background:#13232c;color:var(--accent);font:10px "JetBrains Mono";letter-spacing:1px}.status:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}.wave{height:35px;display:flex;justify-content:center;align-items:center;gap:4px;margin:9px auto}.bar{width:3px;height:8px;border-radius:4px;background:linear-gradient(to top,#3196e6,var(--accent));animation:wave .7s ease-in-out infinite alternate}.bar:nth-child(3n){animation-delay:.2s}.bar:nth-child(3n+1){animation-delay:.4s}.hint{text-align:center;color:var(--muted);font-size:12px;margin:0 0 2px}.controls{display:flex;justify-content:center;gap:34px}.control{display:flex;flex-direction:column;align-items:center;gap:9px;background:none}.control button{width:64px;height:64px;border-radius:50%;background:#152630;box-shadow:0 0 22px var(--glow);display:grid;place-items:center;transition:.2s}.control button:active{transform:scale(.93)}.control .symbol{font-family:"Material Symbols Outlined";font-size:27px;color:var(--accent)}.control small{font:10px "JetBrains Mono";letter-spacing:1px;color:var(--muted)}.control.end button{background:#591d2b;box-shadow:0 0 22px #9c294b}.control.end .symbol,.control.end small{color:#ffb4ab}.control.muted button{background:#591d2b}.control.muted .symbol,.control.muted small{color:#ffb4ab}.ended{opacity:.55;pointer-events:none}@keyframes blink{50%{opacity:.35}}@keyframes spin{to{transform:rotate(360deg)}}@keyframes wave{to{height:26px}}@media(min-height:850px){.app{padding-top:28px;padding-bottom:35px;gap:24px}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="app" id="app">
+<header class="top"><div><div class="pc"><span class="dot"></span>PC LINK</div><div class="device">Stonic — Windows</div></div><div class="timer" id="timer">00:32</div></header>
+<section class="visual" aria-label="Animated Prilina holographic avatar"><canvas id="holo"></canvas></section>
+<nav class="emotion-list" id="emotions" aria-label="Avatar emotions"></nav>
+<div class="themes" id="themes" aria-label="Hologram color themes"></div>
+<section class="identity"><h1>PRILINA</h1><div class="sub">PRILINA AI — NEURAL CORE V4.2</div><div class="status" id="status">Joyful / Listening</div><div class="wave" id="wave"></div></section>
+<section><p class="hint">Keep this screen open during the call.</p><div class="controls">
+<div class="control" id="muteWrap"><button id="mute" aria-label="Mute microphone"><span class="symbol" id="muteIcon">mic</span></button><small id="muteLabel">MUTE</small></div>
+<div class="control"><button id="emotion" aria-label="Change emotion"><span class="symbol">auto_awesome</span></button><small>EMOTION</small></div>
+<div class="control end"><button id="end" aria-label="End call"><span class="symbol">call_end</span></button><small>END</small></div>
+</div></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+const names=['Joyful','Romantic','Playful','Thoughtful','Excited','Calm','Empathetic','Confident','Dreamy','Surprised','Singing','Focused','Shy','Goddess','Cyber'];
+const palettes=[['CYAN','#00f2fe'],['VIOLET','#a879ff'],['AMBER','#ffad55'],['EMERALD','#36efb0'],['SYNTH','#fa58b8']];
+let emotion=0,theme=0,muted=false,ended=false,seconds=32;
+const $=id=>document.getElementById(id), status=$('status');
+names.forEach((n,i)=>{const b=document.createElement('button');b.className='chip'+(!i?' active':'');b.textContent=n;b.onclick=()=>setEmotion(i);$('emotions').append(b)});
+palettes.forEach(([n,c],i)=>{const b=document.createElement('button');b.className='theme'+(!i?' active':'');b.textContent=n;b.onclick=()=>setTheme(i);$('themes').append(b)});
+for(let i=0;i<18;i++){const s=document.createElement('span');s.className='bar';$('wave').append(s)}
+function setEmotion(i){emotion=i;document.querySelectorAll('.chip').forEach((b,j)=>b.classList.toggle('active',i===j));$('emotions').children[i].scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});status.textContent=names[i]+' / Listening';if(points)makeTargets()}
+function setTheme(i){theme=i;document.querySelectorAll('.theme').forEach((b,j)=>b.classList.toggle('active',i===j));document.documentElement.style.setProperty('--accent',palettes[i][1]);if(material)material.color.set(palettes[i][1])}
+$('emotion').onclick=()=>setEmotion((emotion+1)%names.length);
+$('mute').onclick=()=>{if(ended)return;muted=!muted;$('muteWrap').classList.toggle('muted',muted);$('muteIcon').textContent=muted?'mic_off':'mic';$('muteLabel').textContent=muted?'UNMUTE':'MUTE'};
+$('end').onclick=()=>{ended=true;status.textContent='Call Terminated';$('app').classList.add('ended');$('timer').textContent='ENDED';};
+setInterval(()=>{if(!ended){seconds++;$('timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}},1000);
+let scene,camera,renderer,points,geometry,material,targets=[],base=[],clock;
+function makeTargets(){if(!points)return;const p=geometry.attributes.position.array;for(let i=0;i<base.length/3;i++){const k=i*3;const pulse=(emotion===4||emotion===9)?1.08:1;targets[k]=base[k]*pulse+(emotion===1?Math.sin(i*.13)*1.5:0);targets[k+1]=base[k+1]*pulse+(emotion===6?-Math.abs(base[k+1])*.05:0);targets[k+2]=base[k+2]+Math.sin(i*.09+emotion)*1.2}}
+try{const canvas=$('holo');renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(42,1,.1,500);camera.position.z=145;geometry=new THREE.BufferGeometry();const count=4200;const pos=new Float32Array(count*3);base=new Float32Array(count*3);targets=new Float32Array(count*3);
+for(let i=0;i<count;i++){const k=i*3;let x,y,z;const r=Math.random();if(r<.70){const a=Math.random()*Math.PI*2, yy=(Math.random()-.5)*2;const rad=Math.sqrt(1-yy*yy);x=Math.cos(a)*rad*26;y=yy*37;z=Math.sin(a)*rad*10+8;}else if(r<.91){const side=Math.random()<.5?-1:1;x=side*(22+Math.random()*15);y=26-Math.random()*72;z=(Math.random()-.5)*13;}else{x=(Math.random()-.5)*100;y=-35-Math.random()*18;z=(Math.random()-.5)*18}
+base[k]=x;base[k+1]=y;base[k+2]=z;pos[k]=x;pos[k+1]=y;pos[k+2]=z;targets[k]=x;targets[k+1]=y;targets[k+2]=z}
+geometry.setAttribute('position',new THREE.BufferAttribute(pos,3));material=new THREE.PointsMaterial({color:palettes[0][1],size:1.35,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false});points=new THREE.Points(geometry,material);scene.add(points);clock=new THREE.Clock();
+function resize(){const w=canvas.clientWidth||300,h=canvas.clientHeight||300;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}new ResizeObserver(resize).observe(canvas);resize();
+function animate(){requestAnimationFrame(animate);const t=clock.getElapsedTime(),p=geometry.attributes.position.array;for(let i=0;i<p.length;i++)p[i]+=(targets[i]-p[i])*.045;for(let i=1;i<p.length;i+=3)p[i]+=(Math.sin(t*2+i*.02)*.025);geometry.attributes.position.needsUpdate=true;points.rotation.y=Math.sin(t*.35)*.18;points.rotation.x=Math.sin(t*.22)*.04;material.size=1.25+Math.sin(t*2)*.12;renderer.render(scene,camera)}animate();
+}catch(e){const ctx=$('holo').getContext('2d');ctx.fillStyle='#00f2fe';ctx.font='14px monospace';ctx.textAlign='center';ctx.fillText('HOLOGRAM ENGINE UNAVAILABLE',150,150)}
+})();
+</script>
+</body></html>
