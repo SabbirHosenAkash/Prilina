@@ -78,82 +78,26 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
  const faceModel=new THREE.Group();root.add(faceModel);
  const headMotion=new THREE.Group();faceModel.add(headMotion);
  const skinMat=new THREE.MeshPhysicalMaterial({color:0xb8f4ff,emissive:0x123d50,emissiveIntensity:.12,metalness:.02,roughness:.58,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false});
- const edgeMat=new THREE.MeshBasicMaterial({color:0x8ceeff,transparent:true,opacity:.7});
- const eyeMeshes=[],irisMeshes=[];
- const eyeWhite=new THREE.MeshPhysicalMaterial({color:0x8ceeff,emissive:0x1c7189,emissiveIntensity:.24,roughness:.42,transparent:true,opacity:.34,depthWrite:false});
- const irisMat=new THREE.MeshBasicMaterial({color:0x42d9f4,transparent:true,opacity:.78});
- const pupilMat=new THREE.MeshBasicMaterial({color:0x082b3a,transparent:true,opacity:.92});
- const lipMat=new THREE.MeshBasicMaterial({color:0x70eaff,transparent:true,opacity:.62,depthWrite:false});
+ // Keep one soft face surface only. V3 particles provide the eyes, nose and mouth.
  function orb(parent,x,y,z,sx,sy,sz,mat,seg=32){const m=new THREE.Mesh(new THREE.SphereGeometry(1,seg,Math.max(16,seg/2)),mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m}
  function tube(parent,points,r,mat,segments=40){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,segments,r,7,false),mat);parent.add(mesh);return mesh}
- // Custom tapered face surface: narrower jaw, full cheekbones and a softer forehead.
  function makeFaceSurface(){
   const verts=[],idx=[],nx=72,ny=88;
   for(let j=0;j<=ny;j++){
    const v=j/ny,y=-.57+v*2.08;
    const width=.39+.29*Math.pow(Math.sin(Math.PI*Math.min(1,Math.max(0,v))),.72)+.10*v;
    for(let i=0;i<=nx;i++){
-    const u=i/nx*2-1,x=u*width;
-    const dome=Math.sqrt(Math.max(.015,1-u*u));
-    const z=.02+.39*dome
-      +.105*Math.exp(-Math.pow(x/.105,2))*Math.exp(-Math.pow((y-.02)/.43,2))
-      +.065*Math.exp(-Math.pow((Math.abs(x)-.39)/.20,2))*Math.exp(-Math.pow((y-.05)/.24,2));
+    const u=i/nx*2-1,x=u*width,dome=Math.sqrt(Math.max(.015,1-u*u));
+    const z=.02+.39*dome+.105*Math.exp(-Math.pow(x/.105,2))*Math.exp(-Math.pow((y-.02)/.43,2))+.065*Math.exp(-Math.pow((Math.abs(x)-.39)/.20,2))*Math.exp(-Math.pow((y-.05)/.24,2));
     verts.push(x,y+.48,z);
    }
   }
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,b,a+1,b,b+1,a+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex(idx);g.computeVertexNormals();
-  const mesh=new THREE.Mesh(g,skinMat);mesh.material.side=THREE.DoubleSide;headMotion.add(mesh);
+  headMotion.add(new THREE.Mesh(g,skinMat));
  }
  makeFaceSurface();
- // Neck volume.
  orb(headMotion,0,-.23,-.015,.235,.49,.27,skinMat,32);
- orb(headMotion,0,-.23,-.015,.235,.49,.27,skinMat,32);
- // Cheekbone highlights and ears.
- for(const s of [-1,1]){
-  orb(headMotion,s*.68,.27,.03,.13,.24,.16,skinMat,24);
-  orb(headMotion,s*.43,.10,.355,.22,.18,.12,skinMat,24);
-  // Eyes are recessed-looking layered forms, with iris and pupil facing camera.
-  const eye=orb(headMotion,s*.285,.69,.605,.098,.036,.020,eyeWhite,32);eyeMeshes.push(eye);
-  const iris=orb(headMotion,s*.285,.69,.630,.025,.027,.009,irisMat,24);irisMeshes.push(iris);
-  orb(headMotion,s*.285,.69,.641,.011,.018,.006,pupilMat,20);
-  orb(headMotion,s*.285,.69,.649,.004,.006,.003,edgeMat,12);
-  // Upper and lower eyelid arcs and expressive brows.
-  tube(headMotion,[[s*.15,.70,.635],[s*.22,.765,.646],[s*.30,.785,.648],[s*.39,.765,.646],[s*.44,.70,.625]],.007,edgeMat,28);
-  tube(headMotion,[[s*.16,.665,.632],[s*.24,.625,.644],[s*.33,.625,.644],[s*.42,.665,.625]],.005,edgeMat,24);
-  tube(headMotion,[[s*.15,.86,.59],[s*.24,.91,.61],[s*.34,.915,.61],[s*.44,.87,.59]],.009,edgeMat,24);
- }
- // Nose bridge, tip and alar wings create a readable 3D profile from the front.
- orb(headMotion,0,.48,.60,.052,.27,.055,skinMat,32);
- orb(headMotion,0,.31,.675,.075,.062,.065,skinMat,28);
- for(const s of [-1,1])orb(headMotion,s*.085,.285,.64,.045,.028,.035,skinMat,20);
- // Cupid's bow and lower lip as curved, dimensional forms.
- const mouthGroup=new THREE.Group();headMotion.add(mouthGroup);
- const mouthCavity=orb(mouthGroup,0,.092,.685,.105,.008,.004,new THREE.MeshBasicMaterial({color:0x123c50,transparent:true,opacity:.48,depthWrite:false}),24);
- const upperLip=new THREE.Group(),lowerLip=new THREE.Group();mouthGroup.add(upperLip,lowerLip);
- tube(upperLip,[[-.12,.105,.66],[-.075,.12,.69],[-.03,.113,.70],[0,.122,.704],[.03,.113,.70],[.075,.12,.69],[.12,.105,.66]],.009,lipMat,36);
- tube(lowerLip,[[-.115,.085,.665],[-.07,.058,.692],[0,.052,.704],[.07,.058,.692],[.115,.085,.665]],.010,lipMat,32);
- // Fine neural glints trace the eyes and lips so features emerge from the same particle field.
- const featurePositions=[];
- const addFeature=(x,y,z)=>featurePositions.push(x,y,z);
- for(const s of [-1,1]){
-  for(let i=0;i<64;i++){
-   const u=i/63,xx=.15+u*.29;
-   const arch=Math.sin(u*Math.PI);
-   addFeature(s*xx,.70+arch*.072,.654+arch*.006);
-   if(i%2===0)addFeature(s*xx,.665-arch*.035,.651);
-  }
- }
- for(let i=0;i<56;i++){
-  const u=i/55,x=-.12+u*.24,curve=Math.sin(u*Math.PI);
-  addFeature(x,.105+curve*.018,.711);
-  addFeature(x,.085-curve*.030,.711);
- }
- const featureGeo=new THREE.BufferGeometry();
- featureGeo.setAttribute('position',new THREE.Float32BufferAttribute(featurePositions,3));
- const featureMat=new THREE.PointsMaterial({color:0x69eaff,size:.012,transparent:true,opacity:.76,depthWrite:false,blending:THREE.AdditiveBlending});
- const neuralFeatures=new THREE.Points(featureGeo,featureMat);mouthGroup.add(neuralFeatures);
- const jaw=orb(headMotion,0,-.08,.16,.52,.34,.36,skinMat,32);
  // Hair cap sits behind forehead; many curved locks fall past shoulders.
  const hairGroup=new THREE.Group();faceModel.add(hairGroup);
  const hairMat=new THREE.MeshPhysicalMaterial({color:0x4bbedb,emissive:0x0b3546,emissiveIntensity:.22,metalness:.12,roughness:.34,transparent:true,opacity:.12,side:THREE.DoubleSide});
@@ -254,7 +198,7 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
  function setMode(mode){
   const m=String(mode||'new').toLowerCase(),themes={new:{hex:'#56eaff',rgb:'86,234,255',color:0x56eaff},classic:{hex:'#d6b7ff',rgb:'214,183,255',color:0xd6b7ff},voice:{hex:'#62ffb8',rgb:'98,255,184',color:0x62ffb8},listening:{hex:'#ffc66d',rgb:'255,198,109',color:0xffc66d}};
   const t=themes[m]||themes.new;document.documentElement.style.setProperty('--mode',t.hex);document.documentElement.style.setProperty('--mode-rgb',t.rgb);
-  edgeMat.color.setHex(t.color);irisMat.color.setHex(t.color);hairMat.color.setHex(t.color);skinMat.emissive.setHex(t.color);const tint=new THREE.Color(t.color);for(let i=0;i<colors.length;i+=3){const lum=Math.max(.28,(colors[i]+colors[i+1]+colors[i+2])/3);colors[i]=tint.r*lum*1.55;colors[i+1]=tint.g*lum*1.55;colors[i+2]=tint.b*lum*1.55;}geo.attributes.color.needsUpdate=true;document.getElementById('state').textContent=m.toUpperCase()+' MODE';
+  hairMat.color.setHex(t.color);skinMat.emissive.setHex(t.color);const tint=new THREE.Color(t.color);for(let i=0;i<colors.length;i+=3){const lum=Math.max(.28,(colors[i]+colors[i+1]+colors[i+2])/3);colors[i]=tint.r*lum*1.55;colors[i+1]=tint.g*lum*1.55;colors[i+2]=tint.b*lum*1.55;}geo.attributes.color.needsUpdate=true;document.getElementById('state').textContent=m.toUpperCase()+' MODE';
   return m;
  }
  function setVisemePose(){
@@ -265,26 +209,22 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
   else if(v==='ee'||v==='ih'||v==='i')open=Math.max(open,.20*manualAmount);
   else if(v==='fv'||v==='f'||v==='v')open=Math.min(open,.12);
   else if(v==='mbp'||v==='m'||v==='b'||v==='p'||v==='sil')open=0;
-  mouthCavity.scale.y=.12+open*.82;upperLip.position.y=open*.018;lowerLip.position.y=-open*.065;
-  jaw.position.y=-.08-open*.055;jaw.rotation.x=open*.10;
+  mouthParticleOpen=open;
  }
  const modeNew=document.getElementById('newMode'),modeClassic=document.getElementById('classicMode');
  modeNew.onclick=()=>{modeNew.classList.add('active');modeClassic.classList.remove('active');setMode('new');select((identity+1)%5)};
  modeClassic.onclick=()=>{modeClassic.classList.add('active');modeNew.classList.remove('active');setMode('classic')};
  document.getElementById('mic').onclick=()=>{listening=!listening;speaking=false;setMode(listening?'listening':'new');document.getElementById('state').textContent=listening?'LISTENING FOR YOUR VOICE':'PRILINA IS STANDING BY'};
  document.getElementById('power').onclick=()=>{window.PrilinaHologram.stop();setMode('new');document.getElementById('state').textContent='HOLOGRAM LINK STANDBY'};
- let blinkAt=performance.now()+rand(1800,4200),blinkStart=0;
  function frame(now){requestAnimationFrame(frame);let t=now*.001;if(morph<1)morph=Math.min(1,morph+.022);
   if(analyser&&audioData){analyser.getByteTimeDomainData(audioData);let sum=0;for(let i=0;i<audioData.length;i++){let q=(audioData[i]-128)/128;sum+=q*q}ttsLevel=clamp(Math.sqrt(sum/audioData.length)*5);if(ttsLevel>.025)speaking=true;else if(ttsLevel<.012)speaking=false}
   else if(!speaking)ttsLevel*=.82;
   if(speaking&&!analyser&&manualViseme==='sil')ttsLevel=Math.max(ttsLevel,.08+.10*(.5+.5*Math.sin(t*13)));
   setVisemePose();
-  if(now>blinkAt&&!blinkStart)blinkStart=now;let blink=blinkStart?Math.max(0,1-Math.abs(now-blinkStart-95)/95):0;if(blinkStart&&now-blinkStart>190){blinkStart=0;blinkAt=now+rand(2200,5200)}
-  for(const e of eyeMeshes)e.scale.y=.036*(1-.88*blink);for(const iris of irisMeshes){iris.position.x+=((Math.sin(t*.42)*.018)- (iris.position.x-(iris===irisMeshes[0]?-.295:.295)))*.035}
   headMotion.rotation.y=Math.sin(t*.34)*.055+Math.sin(t*.91)*.012;headMotion.rotation.x=Math.sin(t*.55)*.018+(speaking?Math.sin(t*3)*.008:0);headMotion.position.y=Math.sin(t*1.15)*.018;
   hairGroup.rotation.z=Math.sin(t*.72)*.025+Math.sin(t*1.31)*.009;hairGroup.rotation.x=Math.sin(t*.83)*.018;
   const p=geo.attributes.position.array;
-  for(let i=0;i<count;i++){let k=i*3,f=morph,drift=Math.sin(t*1.15+i*.013)*.012,breath=Math.sin(t*1.25)*.025;p[k]=previous[k]+(targets[k]-previous[k])*f+drift;p[k+1]=previous[k+1]+(targets[k+1]-previous[k+1])*f+breath+Math.sin(t+i*.02)*.008;p[k+2]=previous[k+2]+(targets[k+2]-previous[k+2])*f+Math.sin(t*1.4+i*.018)*.022}
+  for(let i=0;i<count;i++){let k=i*3,f=morph,drift=Math.sin(t*1.15+i*.013)*.012,breath=Math.sin(t*1.25)*.025;p[k]=previous[k]+(targets[k]-previous[k])*f+drift;const mouthLandmark=Math.abs(targets[k])<.205&&targets[k+1]>.055&&targets[k+1]<.22;const lipMotion=mouthLandmark?mouthParticleOpen*(.018+Math.sin(t*18)*.006):0;p[k+1]=previous[k+1]+(targets[k+1]-previous[k+1])*f+breath+Math.sin(t+i*.02)*.008+lipMotion;p[k+2]=previous[k+2]+(targets[k+2]-previous[k+2])*f+Math.sin(t*1.4+i*.018)*.022}
   geo.attributes.position.needsUpdate=true;root.rotation.y=Math.sin(t*.22)*.045;root.rotation.z=Math.sin(t*.3)*.012;renderer.render(scene,camera)
  }
  try {
