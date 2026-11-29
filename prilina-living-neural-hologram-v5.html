@@ -115,7 +115,7 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
  const material=new THREE.PointsMaterial({size:.023,vertexColors:true,transparent:true,opacity:.82,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});
  root.add(new THREE.Points(geo,material));
- const names=['A U R A','N Y X','L Y R A','M I R A','E L A R A'],palette=[0x69dcff,0x4a9dff,0x8eeaff,0x8ce9ff,0x66cfff];
+ const names=['A U R A','N Y X','L Y R A','M I R A','E L A R A','V4 ORIGINAL'],palette=[0x69dcff,0x4a9dff,0x8eeaff,0x8ce9ff,0x66cfff,0x9af5ff];
  let identity=0,morph=1,speaking=false,listening=false;
  const rand=(a,b)=>a+Math.random()*(b-a),put=(a,i,x,y,z)=>{a[i*3]=x;a[i*3+1]=y;a[i*3+2]=z};
  function ellipsoid(cx,cy,cz,rx,ry,rz){let u=Math.random()*Math.PI*2,v=Math.acos(rand(-1,1));return[cx+rx*Math.sin(v)*Math.cos(u),cy+ry*Math.cos(v),cz+rz*Math.sin(v)*Math.sin(u)]}
@@ -165,8 +165,111 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
   }
   geo.attributes.color.needsUpdate=true;
   document.getElementById('who').textContent=names[id];
- } let previous=new Float32Array(count*3);make(0);positions.set(targets);previous.set(targets);geo.attributes.position.needsUpdate=true;
- function select(id){if(id===identity)return;previous.set(positions);identity=id;make(id);morph=0}
+ }
+  function makeV4(){
+  // Face-first particle sculpt: tapered cheeks/jaw, forehead, nose, lips and eye contours.
+  const hairLength=1.16,faceWidth=.77;
+  const pts=[];
+  const add=(x,y,z,kind='skin')=>pts.push({x,y,z,kind});
+  const faceHalf=(yn)=>faceWidth*(.72+.28*Math.max(0,(yn+.55)/1.55))*(.92+.08*Math.cos(yn*1.3));
+  const faceZ=(xn,yn)=>.12+.43*Math.sqrt(Math.max(.025,1-xn*xn))+.13*Math.exp(-Math.pow(xn/.13,2))*Math.exp(-Math.pow((yn+.05)/.48,2))+.045*Math.exp(-Math.pow((Math.abs(xn)-.58)/.22,2))*Math.exp(-Math.pow((yn+.2)/.3,2));
+  // Dense front-facing face surface. Points stay on a human-like facial silhouette.
+  for(let n=0;n<6900;n++){
+   const yn=rand(-1,1),half=faceHalf(yn),xn=rand(-.98,.98),x=xn*half;
+   let z=faceZ(xn,yn)+rand(-.018,.018);
+   // Leave subtle recessed eye sockets rather than a flat featureless mask.
+   z-=.045*Math.exp(-Math.pow((Math.abs(xn)-.34)/.18,2))*Math.exp(-Math.pow((yn-.18)/.12,2));
+   add(x,.48+yn*.99,z,'skin');
+  }
+  // Forehead and scalp cap, followed by long hair curtains on both sides.
+  for(let n=0;n<2900;n++){
+   const p=ellipsoid(0,1.12,-.08,faceWidth*1.08,.86,.58);
+   if(p[1]>.72)add(p[0],p[1],p[2]-.04,'hair');
+  }
+  for(let n=0;n<3000;n++){
+   const side=Math.random()<.5?-1:1,t=Math.random(),s=side;
+   const x=s*(faceWidth*.76+.13*Math.sin(t*5.4+id*.8)+.07*Math.sin(t*11));
+   const y=1.48-t*(2.75*hairLength);
+   const z=.05+.22*Math.sin(t*5+id)+rand(-.08,.08);
+   add(x,y,z,'hair');
+  }
+  // Flowing individual hair filaments: graceful S-curves that move in the render loop.
+  for(let strand=0;strand<42;strand++){
+   const side=strand%2?1:-1,phase=rand(0,Math.PI*2),len=rand(.78,1.22)*hairLength;
+   for(let j=0;j<38;j++){
+    const t=j/37;
+    const x=side*(.48+t*.34+.10*Math.sin(t*5+phase));
+    const y=1.62-t*(2.72*len)+.07*Math.sin(t*7+phase);
+    const z=.12+.20*Math.sin(t*4+phase)+.08*Math.cos(t*9+phase);
+    add(x,y,z,'strand');
+   }
+  }
+  // Neck and shoulders, clearly framing the head as a bust.
+  for(let n=0;n<1750;n++){
+   if(Math.random()<.34){const p=ellipsoid(0,-.16,-.02,.25,.52,.28);add(p[0],p[1],p[2],'body')}
+   else{const p=ellipsoid(0,-1.03,-.10,1.13,.49,.42);add(p[0],p[1],p[2],'body')}
+  }
+  // Brows, eyelids, irises and lower eye contours, mirrored for a natural face.
+  for(const side of [-1,1]){
+   for(let j=0;j<150;j++){
+    const t=j/149,x=side*(.18+t*.31),y=.78+.10*Math.sin(t*Math.PI);
+    add(x,y,.56+.025*Math.sin(t*Math.PI),'feature');
+    add(x,.68+.045*Math.sin(t*Math.PI),.55,'feature');
+   }
+   for(let j=0;j<95;j++){
+    const a=j/95*Math.PI*2;
+    add(side*.34+Math.cos(a)*.052,.735+Math.sin(a)*.037,.595,'eye');
+   }
+   for(let j=0;j<48;j++){
+    const a=j/48*Math.PI*2;
+    add(side*.34+Math.cos(a)*.018,.735+Math.sin(a)*.019,.612,'iris');
+   }
+   // Natural arched eyebrow.
+   for(let j=0;j<90;j++){
+    const t=j/89,x=side*(.17+t*.34),y=.91+.09*Math.sin(t*Math.PI);
+    add(x,y,.56,'brow');
+   }
+  }
+  // Nose bridge, softly defined tip and nostril wings.
+  for(let j=0;j<230;j++){
+   const t=j/229,y=.86-t*.62,x=(Math.random()-.5)*(.045+.035*t);
+   add(x,y,.58+.12*Math.sin(t*Math.PI),'feature');
+  }
+  for(let j=0;j<150;j++){
+   const a=j/149*Math.PI*2;
+   add(Math.cos(a)*.105,.30+Math.sin(a)*.035,.66,'feature');
+  }
+  // Cupid's bow and lower lip: paired curved contours, not a straight line.
+  for(let j=0;j<260;j++){
+   const t=j/259*2-1,x=t*.19;
+   const upper=.115+.045*Math.exp(-Math.pow((Math.abs(t)-.28)/.2,2))-.035*Math.abs(t);
+   const lower=.075-.035*(1-t*t);
+   add(x,upper,.635,'lip');add(x,lower,.64,'lip');
+  }
+  // Soft jawline and cheek highlight accents.
+  for(const side of [-1,1])for(let j=0;j<180;j++){
+   const t=j/179,y=.32-t*.92,x=side*faceWidth*(.78-.12*t);
+   add(x,y,.34+.12*Math.sin(t*Math.PI),'skinlight');
+  }
+  // Trim to fixed GPU buffer size, then distribute the remaining fine particles.
+  while(pts.length<count){
+   const p=ellipsoid(0,-.92,-.08,1.12,.49,.42);add(p[0],p[1],p[2],'body');
+  }
+  const paletteByKind={skin:0xb9efff,skinlight:0xd9fbff,feature:0x9cecff,eye:0xd6fbff,iris:0x42d8ff,brow:0x9bdff0,lip:0xffb9d4,hair:0x67dfff,strand:0xc1f8ff,body:0x4dbbd7};
+  const tint=new THREE.Color(0x9af5ff);
+  for(let i=0;i<count;i++){
+   const p=pts[i],k=i*3;put(targets,i,p.x,p.y,p.z);
+   const base=new THREE.Color(paletteByKind[p.kind]||0x8feaff);
+   const variation=rand(.68,1.16);
+   colors[k]=base.r*(.48+tint.r*.52)*variation;
+   colors[k+1]=base.g*(.48+tint.g*.52)*variation;
+   colors[k+2]=base.b*(.48+tint.b*.52)*variation;
+  }
+  geo.attributes.color.needsUpdate=true;
+  document.getElementById('who').textContent='V4 ORIGINAL';
+ }
+ let previous=new Float32Array(count*3);make(0);positions.set(targets);previous.set(targets);geo.attributes.position.needsUpdate=true;
+ function select(id){if(id===identity)return;previous.set(positions);identity=id;if(id===5)makeV4();else make(id);morph=0}
  function resize(){let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();let mobile=w<600;camera.position.z=mobile?7.5:7.8;root.scale.setScalar(mobile?1.13:1.04)}
  addEventListener('resize',resize);resize();
  const bars=document.getElementById('bars');for(let i=0;i<9;i++){let e=document.createElement('i');e.style.animationDelay=(i*.06)+'s';bars.appendChild(e)}
