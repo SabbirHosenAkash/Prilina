@@ -17,8 +17,35 @@ const group=new THREE.Group();scene.add(group);let avatar=null,particleCloud=nul
 const modelURL='https://files.innerscene.com/library/mara-3d-person-woman-business-presenting-435d46cc/48f76e529e10e7ba2bf0/mara-3d-person-woman-business-presenting.glb';
 function makeParticles(root){const arr=[];root.updateMatrixWorld(true);root.traverse(o=>{if(!o.isMesh||!o.geometry?.attributes?.position)return;const pos=o.geometry.attributes.position;const step=Math.max(1,Math.floor(pos.count/2200));for(let i=0;i<pos.count;i+=step){const v=new THREE.Vector3().fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);arr.push(v.x,v.y,v.z)}});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));const m=new THREE.PointsMaterial({color:0x72edff,size:.016,transparent:true,opacity:.88,depthWrite:false,blending:THREE.AdditiveBlending});particleCloud=new THREE.Points(g,m);particleCloud.visible=true;group.add(particleCloud)}
 
+
+function addLongHair(root){
+ const hairGroup=new THREE.Group();hairGroup.name='Aura_Long_Flowing_Hair';
+ const strandMat=new THREE.MeshStandardMaterial({color:0x102c3a,metalness:.28,roughness:.32,emissive:0x063b50,emissiveIntensity:.42});
+ const glowMat=new THREE.MeshBasicMaterial({color:0x48dff5,transparent:true,opacity:.42});
+ const strands=[];
+ // Fine layered strands fall from the crown behind both shoulders.
+ for(let side of [-1,1]){
+  for(let i=0;i<13;i++){
+   const u=i/12, x=side*(.055+u*.19);
+   const startY=1.04-Math.abs(u-.35)*.08;
+   const pts=[
+    new THREE.Vector3(x*.42,startY,-.015),
+    new THREE.Vector3(x*.78,.88,-.075-u*.025),
+    new THREE.Vector3(x*1.12,.65,-.13-u*.035),
+    new THREE.Vector3(x*1.18,.38,-.17-u*.045),
+    new THREE.Vector3(x*1.05,.12,-.13-u*.055)
+   ];
+   const curve=new THREE.CatmullRomCurve3(pts);
+   const tube=new THREE.Mesh(new THREE.TubeGeometry(curve,28,.009+(1-u)*.004,5,false),strandMat);
+   hairGroup.add(tube);strands.push({mesh:tube,baseX:x,phase:i*.42+side});
+   if(i%2===0){const glow=new THREE.Mesh(new THREE.TubeGeometry(curve,28,.0025,4,false),glowMat);hairGroup.add(glow)}
+  }
+ }
+ hairGroup.position.set(0,0,0);root.add(hairGroup);return {group:hairGroup,strands};
+}
+
 function inspectRig(root){
- hairBones=[];faceMorphs=[];blinkMorphs=[];jawBone=null;
+ hairBones=[];faceMorphs=[];blinkMorphs=[];jawBone=null;proceduralHair=addLongHair(root);
  root.traverse(o=>{
   if(o.isSkinnedMesh&&o.skeleton){o.skeleton.bones.forEach(b=>{const n=b.name.toLowerCase();if(/hair|bang|ponytail|strand|braid|side.?lock|front.?hair/.test(n)){hairBones.push(b);hairBase.set(b,b.rotation.clone())}if(!jawBone&&/jaw|mandible/.test(n)){jawBone=b;jawBase.copy(b.rotation)}})}
   if(o.isMesh&&o.morphTargetDictionary&&o.morphTargetInfluences){Object.entries(o.morphTargetDictionary).forEach(([name,index])=>{const n=name.toLowerCase();if(/jawopen|mouthopen|viseme|vowel|aa|oh|mouth.?open/.test(n))faceMorphs.push({mesh:o,index,name:n});if(/blink|eye.?close|eyeblink/.test(n))blinkMorphs.push({mesh:o,index})})}
@@ -33,7 +60,7 @@ function animateFaceAndHair(t){
  if(jawBone){jawBone.rotation.x=jawBase.x+active*.24}
  faceMorphs.forEach(m=>{m.mesh.morphTargetInfluences[m.index]=active});
  blinkMorphs.forEach(m=>{const blink=Math.pow(Math.max(0,Math.sin(t*.0017)),38);m.mesh.morphTargetInfluences[m.index]=blink});
- hairBones.forEach((b,i)=>{const base=hairBase.get(b);const wave=Math.sin(t*.0018+i*.72)*.035+Math.sin(t*.0009+i*.31)*.018;b.rotation.x=base.x+wave;b.rotation.z=base.z+Math.sin(t*.0013+i*.55)*.025});
+ hairBones.forEach((b,i)=>{const base=hairBase.get(b);const wave=Math.sin(t*.0018+i*.72)*.035+Math.sin(t*.0009+i*.31)*.018;b.rotation.x=base.x+wave;b.rotation.z=base.z+Math.sin(t*.0013+i*.55)*.025});if(proceduralHair){proceduralHair.strands.forEach((s,i)=>{s.mesh.rotation.z=Math.sin(t*.00135+s.phase)*.035;s.mesh.rotation.x=Math.sin(t*.0011+s.phase)*.018})}
 }
 
 function setMode(m){mode=m;document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('active',b.id===m));if(!avatar)return;avatar.traverse(o=>{if(!o.isMesh||!o.material)return;const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(mat=>{if(!mat.userData.originalColor)mat.userData.originalColor=mat.color?.clone();if(m==='holo'||m==='particles'){mat.transparent=true;mat.opacity=m==='holo'?.82:.10;if(mat.color&&mat.userData.originalColor){mat.color.copy(mat.userData.originalColor);if(m==='holo')mat.color.lerp(new THREE.Color(0x55eaff),.34);else mat.color.set(0x8af5ff)}mat.emissive?.set(m==='holo'?0x07536a:0x08758b);mat.emissiveIntensity=m==='holo'?.22:.72}else{mat.transparent=false;mat.opacity=1;if(mat.userData.originalColor)mat.color.copy(mat.userData.originalColor);mat.emissive?.set(0x000000);mat.emissiveIntensity=0}})});if(particleCloud)particleCloud.visible=m!=='real'}
