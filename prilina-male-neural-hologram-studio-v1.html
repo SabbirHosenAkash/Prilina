@@ -58,9 +58,17 @@ body{background:radial-gradient(ellipse at 50% 42%,#142630 0,#071117 48%,#020609
 const canvas=document.getElementById('scene'),loading=document.getElementById('loading');
 if(!window.THREE){loading.textContent='3D ENGINE UNAVAILABLE · CHECK INTERNET';return;}
 const THREE=window.THREE;
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);
-renderer.setClearColor(0x000000,0);
+let renderer;
+try{
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.setClearColor(0x000000,0);
+}catch(err){
+ loading.textContent='WEBGL NOT AVAILABLE · PLEASE ENABLE HARDWARE ACCELERATION';
+ console.error('Prilina Male Hologram renderer:',err);
+ return;
+}
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x06121a,.055);
 const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);camera.position.set(0,.05,7.6);
 scene.add(new THREE.AmbientLight(0x8adfff,1.25));
@@ -192,12 +200,10 @@ let start=performance.now();
 function frame(now){requestAnimationFrame(frame);const t=(now-start)/1000;if(!avatar)return;
  root.rotation.y=Math.sin(t*.35)*.13;root.rotation.x=Math.sin(t*.24)*.025;
  avatar.group.position.y=-.05+Math.sin(t*1.25)*.035;
- avatar.wire.rotation.y=t*.16;avatar.points.rotation.y=-t*.045;
- avatar.eyes.forEach((eye,i)=>{eye.position.y=.34+Math.sin(t*1.7+i*.3)*.006;});
+ avatar.group.rotation.y=Math.sin(t*.42)*.035;
  const talking=speaking&&now<speakUntil; if(speaking&&now>=speakUntil)setSpeaking(false);
  const pulse=talking?(Math.sin(t*13)*.5+.5):0;
  avatar.mouth.scale.y=1+pulse*2.2;avatar.mouth.scale.x=1+pulse*.18;avatar.cavity.material.opacity=.35+pulse*.6;
- avatar.halo.rotation.y=t*.08;
  renderer.render(scene,camera);
 }
 select(0);resize();requestAnimationFrame(frame);setTimeout(()=>loading.classList.add('off'),450);
