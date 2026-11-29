@@ -123,27 +123,9 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
  // Head, chin and neck volumes.
  orb(v4CharacterModel,0,.48,0,.76,.99,.52,v4SkinMat,48);
  orb(v4CharacterModel,0,-.23,-.015,.235,.49,.27,v4SkinMat,32);
- // Cheekbone highlights and ears.
- for(const s of [-1,1]){
-  orb(v4CharacterModel,s*.68,.27,.03,.13,.24,.16,v4SkinMat,24);
-  orb(v4CharacterModel,s*.43,.10,.355,.22,.18,.12,v4SkinMat,24);
-  // Eyes are recessed-looking layered forms, with iris and pupil facing camera.
-  const eye=orb(v4CharacterModel,s*.295,.69,.445,.145,.083,.055,v4EyeWhite,32);
-  orb(v4CharacterModel,s*.295,.69,.493,.048,.052,.018,v4IrisMat,24);
-  orb(v4CharacterModel,s*.295,.69,.509,.021,.031,.012,v4PupilMat,20);
-  orb(v4CharacterModel,s*.295,.69,.518,.009,.012,.006,v4EdgeMat,12);
-  // Upper and lower eyelid arcs and expressive brows.
-  tube(v4CharacterModel,[[s*.15,.70,.49],[s*.22,.765,.50],[s*.30,.785,.50],[s*.39,.765,.49],[s*.44,.70,.47]],.014,v4EdgeMat,28);
-  tube(v4CharacterModel,[[s*.16,.665,.49],[s*.24,.625,.50],[s*.33,.625,.50],[s*.42,.665,.48]],.009,v4EdgeMat,24);
-  tube(v4CharacterModel,[[s*.15,.86,.43],[s*.24,.91,.46],[s*.34,.915,.46],[s*.44,.87,.42]],.023,v4SkinMat,24);
- }
- // Nose bridge, tip and alar wings create a readable 3D profile from the front.
- orb(v4CharacterModel,0,.48,.49,.075,.30,.12,v4SkinMat,32);
- orb(v4CharacterModel,0,.31,.57,.105,.085,.12,v4SkinMat,28);
- for(const s of [-1,1])orb(v4CharacterModel,s*.095,.285,.535,.065,.045,.065,v4SkinMat,20);
- // Cupid's bow and lower lip as curved, dimensional forms.
- tube(v4CharacterModel,[[-.19,.105,.49],[-.11,.13,.535],[-.045,.115,.55],[0,.135,.55],[.045,.115,.55],[.11,.13,.535],[.19,.105,.49]],.027,v4LipMat,36);
- tube(v4CharacterModel,[[-.17,.09,.50],[-.09,.045,.54],[0,.035,.55],[.09,.045,.54],[.17,.09,.50]],.025,v4LipMat,32);
+ // Clean facial treatment: remove the detached cheek, ear, eye, nose and lip meshes.
+ // Eyes, nose and lips remain defined by the integrated face-particle sculpt in makeV4().
+ // This avoids doubled/protruding features while preserving expression and particle lip-sync.
  // V4 hair redesign: a rear-set scalp cap and two clearly separated, flowing side curtains.
  // Keep every hair surface behind the facial plane so the forehead, eyes and cheeks remain unobstructed.
  const v4HairGroup=new THREE.Group();v4CharacterModel.add(v4HairGroup);
