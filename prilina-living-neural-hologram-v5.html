@@ -347,7 +347,7 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
  function setMode(mode){
   const m=String(mode||'new').toLowerCase(),themes={new:{hex:'#56eaff',rgb:'86,234,255',color:0x56eaff},classic:{hex:'#d6b7ff',rgb:'214,183,255',color:0xd6b7ff},voice:{hex:'#62ffb8',rgb:'98,255,184',color:0x62ffb8},listening:{hex:'#ffc66d',rgb:'255,198,109',color:0xffc66d}};
   const t=themes[m]||themes.new;document.documentElement.style.setProperty('--mode',t.hex);document.documentElement.style.setProperty('--mode-rgb',t.rgb);
-  hairMat.color.setHex(t.color);skinMat.emissive.setHex(t.color);const tint=new THREE.Color(t.color);for(let i=0;i<colors.length;i+=3){const lum=Math.max(.28,(colors[i]+colors[i+1]+colors[i+2])/3);colors[i]=tint.r*lum*1.55;colors[i+1]=tint.g*lum*1.55;colors[i+2]=tint.b*lum*1.55;}geo.attributes.color.needsUpdate=true;document.getElementById('state').textContent=m.toUpperCase()+' MODE';
+  hairMat.color.setHex(t.color);skinMat.emissive.setHex(t.color);v4HairMat.color.setHex(t.color);v4SkinMat.emissive.setHex(t.color);const tint=new THREE.Color(t.color);for(let i=0;i<colors.length;i+=3){const lum=Math.max(.28,(colors[i]+colors[i+1]+colors[i+2])/3);colors[i]=tint.r*lum*1.55;colors[i+1]=tint.g*lum*1.55;colors[i+2]=tint.b*lum*1.55;}geo.attributes.color.needsUpdate=true;document.getElementById('state').textContent=m.toUpperCase()+' MODE';
   return m;
  }
  function setVisemePose(){
