@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#08090c"><title>PRILINA — Neural Memory Interface</title>
+<style>
+:root{color-scheme:dark;--bg:#08090c;--cyan:#35eaff;--muted:#8b929e}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#08090c;color:#f4f6fa;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Arial,sans-serif}
+body{overflow-x:hidden;background:radial-gradient(ellipse at 50% 37%,#172026 0%,#0b0e12 42%,#07080b 82%)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(1px 1px at 12% 18%,#a9c9d5 50%,transparent 100%),radial-gradient(2px 2px at 78% 36%,#a9c9d5 50%,transparent 100%),radial-gradient(1px 1px at 45% 72%,#a9c9d5 50%,transparent 100%),radial-gradient(2px 2px at 90% 82%,#a9c9d5 50%,transparent 100%)}
+.nav{height:76px;max-width:1120px;margin:auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:2}
+.logo{width:42px;height:42px;border:1px solid #27333a;border-radius:13px;display:grid;place-items:center;background:#080c10;box-shadow:0 0 25px #16d8ed13}
+.logo svg{width:25px}.navright{display:flex;align-items:center;gap:20px;color:#9ba3ad;font-size:13px}.navright button{border:0;border-radius:28px;background:#fff;color:#111;padding:13px 22px;font-weight:700;font-size:13px}
+main{max-width:1120px;margin:auto;padding:28px 28px 90px}
+.intro{max-width:710px;margin:0 auto 46px;text-align:center;color:#a8afb9;font-size:16px;line-height:1.8}
+.interface{position:relative;width:100%;max-width:960px;margin:0 auto;border:1px solid #24282e;border-radius:30px;background:linear-gradient(145deg,#020304,#06090d 60%,#030507);padding:18px;box-shadow:0 28px 90px #0009,inset 0 1px #ffffff0c;overflow:hidden}
+.interface:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 72% 45%,#0d35401c,transparent 45%);pointer-events:none}
+.toolbar{height:42px;display:flex;justify-content:flex-end;align-items:center;gap:9px;padding:0 6px 12px;position:relative;z-index:2}
+.mode{border:1px solid #1c282e;border-radius:8px;background:#0b1014;color:#78858c;font-size:10px;letter-spacing:.1em;padding:9px 13px}
+.mode.active{color:#e7fbff;background:#132128;box-shadow:inset 0 0 0 1px #1b5660}
+.mode.active:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#39eaff;box-shadow:0 0 8px #39eaff;margin-right:7px}
+.gear{width:34px;height:32px;border:1px solid #1b3d46;border-radius:8px;background:#09151a;color:#4beaff;font-size:16px}
+.diagram{height:410px;display:grid;grid-template-columns:44% 56%;position:relative;z-index:1}
+.nodes{display:flex;flex-direction:column;justify-content:center;gap:27px;padding:12px 0 12px 10px;position:relative;z-index:2}
+.node{height:54px;width:100%;max-width:230px;display:flex;align-items:center;gap:13px;padding:0 13px;border:1px solid #22323a;border-radius:3px 0 0 3px;clip-path:polygon(0 0,100% 0,100% 75%,93% 100%,0 100%);background:linear-gradient(90deg,#10232b,#071014);color:#d8e5eb;font:700 12px ui-monospace,monospace;letter-spacing:.12em;position:relative}
+.node:after{content:"";position:absolute;right:-2px;top:50%;width:6px;height:6px;border-radius:50%;background:var(--node);box-shadow:0 0 12px var(--node)}
+.node .ico{width:34px;height:34px;flex:none;border:1px solid color-mix(in srgb,var(--node) 45%,transparent);border-radius:8px;display:grid;place-items:center;color:var(--node);font-size:18px;background:color-mix(in srgb,var(--node) 8%,transparent)}
+.node.memory{--node:#36eaff}.node.skills{--node:#5ce58a;background:linear-gradient(90deg,#10271e,#08120d);border-color:#1c3928}
+.node.character{--node:#ff6476;background:linear-gradient(90deg,#28151a,#10090c);border-color:#40232b}
+.node.setting{--node:#a5b5c3;background:linear-gradient(90deg,#1b2026,#0a0d11);border-color:#303740}
+.wires{position:absolute;inset:0;width:100%;height:100%;z-index:1;overflow:visible;pointer-events:none}
+.wires path{fill:none;stroke-width:1.7;opacity:.9;filter:drop-shadow(0 0 4px currentColor);stroke-dasharray:5 4;animation:flow 2.8s linear infinite}
+.wires .w1{stroke:#36eaff;color:#36eaff}.wires .w2{stroke:#5ce58a;color:#5ce58a;animation-delay:.3s}.wires .w3{stroke:#ff6476;color:#ff6476;animation-delay:.6s}.wires .w4{stroke:#a5b5c3;color:#a5b5c3;animation-delay:.9s}
+@keyframes flow{to{stroke-dashoffset:-36}}
+.avatar-panel{height:100%;min-width:0;border:1px solid #17424c;border-radius:5px 5px 5px 2px;clip-path:polygon(8% 0,100% 0,100% 92%,94% 100%,0 100%,0 8%);background:radial-gradient(ellipse at 53% 42%,#123b46 0%,#09202a 48%,#07151d 100%);position:relative;overflow:hidden;box-shadow:inset 0 0 45px #27d8f01b,0 0 28px #25d9f00b}
+.avatar-panel:before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#8af5ff08 50%,transparent 65%);animation:sweep 7s ease-in-out infinite}
+@keyframes sweep{50%{transform:translateX(22%)}}
+#holo{width:100%;height:100%;display:block;position:absolute;inset:0}
+.panel-tag{position:absolute;top:12px;left:15px;color:#70cbd8;font:9px ui-monospace,monospace;letter-spacing:.2em;opacity:.7}
+.voicebar{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);height:38px;padding:0 13px;border:1px solid #2c515b;border-radius:24px;background:#06151bd9;display:flex;align-items:center;gap:12px;white-space:nowrap;color:#9db5be;font-size:10px;box-shadow:0 5px 22px #0005}
+.voicebar button{border:0;background:transparent;color:#a5c5cf;font-size:15px;padding:0;cursor:pointer}
+.voicebars{display:flex;align-items:center;gap:2px;height:17px}.voicebars i{width:2px;height:5px;border-radius:3px;background:#39eaff;animation:equal .8s ease-in-out infinite alternate}.voicebars i:nth-child(2n){animation-delay:.2s}.voicebars i:nth-child(3n){animation-delay:.4s}
+@keyframes equal{to{height:15px}}
+.features{margin:230px auto 0;max-width:760px}
+.eyebrow{font:700 12px ui-monospace,monospace;letter-spacing:.45em;color:#38eaff;margin-bottom:28px}
+h1{font-size:clamp(36px,7vw,58px);line-height:1.12;letter-spacing:-.045em;font-weight:500;margin:0 0 26px}
+.features p{color:#9299a4;font-size:17px;line-height:1.85;margin:0;max-width:690px}
+.pulse{margin-top:38px;display:inline-flex;align-items:center;gap:12px;border:1px solid #1b5963;border-radius:30px;padding:14px 19px;color:#d8faff;background:#0a1b20;font-size:12px;letter-spacing:.16em}
+.pulse span{width:7px;height:7px;border-radius:50%;background:#39eaff;box-shadow:0 0 12px #39eaff}
+@media(max-width:600px){
+.nav{height:68px;padding:0 18px}.navright{gap:12px}.navright .signin{display:none}.navright button{padding:11px 17px}
+main{padding:22px 14px 70px}.intro{font-size:13px;margin-bottom:30px}
+.interface{padding:10px;border-radius:23px}
+.toolbar{height:34px;padding-bottom:8px}.mode{font-size:8px;padding:7px 9px}.gear{height:28px;width:30px}
+.diagram{height:250px;grid-template-columns:43% 57%}
+.nodes{gap:17px;padding-left:2px}.node{height:38px;padding:0 6px;gap:7px;font-size:8px;letter-spacing:.07em}
+.node .ico{width:25px;height:25px;font-size:14px;border-radius:6px}
+.avatar-panel{min-height:0}.panel-tag{font-size:7px;top:8px;left:9px}
+.voicebar{bottom:10px;height:29px;padding:0 9px;gap:8px;font-size:8px}.voicebar button{font-size:12px}
+.voicebars{height:13px}.voicebars i{width:2px}
+.features{margin-top:190px}.eyebrow{font-size:10px;margin-bottom:22px}h1{font-size:39px;margin-bottom:22px}.features p{font-size:15px;line-height:1.8}
+}
+@media(max-width:360px){.diagram{height:220px}.node{font-size:7px;gap:5px}.node .ico{width:22px;height:22px}.features{margin-top:150px}}
+</style>
+</head>
+<body>
+<header class="nav">
+<div class="logo" aria-label="Prilina logo"><svg viewBox="0 0 32 32" fill="none"><path d="M5 13h22l-3-7H8l-3 7Z" stroke="#e9fbff" stroke-width="2"/><path d="M8 14v3m16-3v3M11 20h10" stroke="#39eaff" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="23" r="2" fill="#ff536b"/><circle cx="21" cy="23" r="2" fill="#39eaff"/></svg></div>
+<div class="navright"><span class="signin">Sign in</span><button onclick="document.getElementById('talk').scrollIntoView({behavior:'smooth'})">Get Started&nbsp; →</button><span style="font-size:23px;color:#dce5e8">☰</span></div>
+</header>
+<main>
+<p class="intro">A personal intelligence that remembers, learns and evolves with you. Connect your memories, skills, character and settings into one living neural companion.</p>
+<section class="interface" aria-label="Neural hologram interface">
+<div class="toolbar"><button class="mode active" id="newMode">new</button><button class="mode" id="classicMode">classic</button><button class="gear" id="settings" aria-label="Settings">⚙</button></div>
+<div class="diagram">
+<div class="nodes">
+<div class="node memory"><span class="ico">♧</span>MEMORY</div>
+<div class="node skills"><span class="ico">▣</span>SKILLS</div>
+<div class="node character"><span class="ico">♧</span>CHARACTER</div>
+<div class="node setting"><span class="ico">⚙</span>SETTING</div>
+</div>
+<svg class="wires" viewBox="0 0 800 410" preserveAspectRatio="none" aria-hidden="true">
+<path class="w1" d="M205 70 H300 L405 150 H450"/><path class="w2" d="M205 165 H300 L360 205 H450"/><path class="w3" d="M205 258 H300 L360 220 H450"/><path class="w4" d="M205 345 H300 L405 265 H450"/>
+</svg>
+<div class="avatar-panel"><div class="panel-tag">NEURAL AVATAR / LIVE</div><canvas id="holo"></canvas><div class="voicebar"><button id="mic" aria-label="Microphone">♩</button><span class="voicebars" id="voicebars"><i></i><i></i><i></i><i></i><i></i></span><span id="voiceText">love is speaking</span><button id="power" aria-label="Power">⏻</button></div></div>
+</div>
+</section>
+<section class="features" id="talk">
+<div class="eyebrow">P U S H - T O - T A L K</div>
+<h1>Hold one key. Talk from any app.</h1>
+<p>Hold the key below Esc, say what's on your mind, and let go. Prilina answers right away, while you keep doing whatever you're doing.</p>
+<button class="pulse" id="talkButton"><span></span> START VOICE SESSION</button>
+</section>
+</main>
+<script>
+(()=>{const c=document.getElementById('holo'),ctx=c.getContext('2d');let w=0,h=0,dpr=1,t=0,active=true,classic=false;
+function resize(){const r=c.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,1.6);w=r.width;h=r.height;c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)}
+const particles=Array.from({length:780},()=>({a:Math.random()*Math.PI*2,r:Math.random(),q:Math.random(),speed:.15+Math.random()*.6,size:.3+Math.random()*1.25}));
+function draw(){requestAnimationFrame(draw);if(!active)return;t+=.012;ctx.clearRect(0,0,w,h);const cx=w*.52,cy=h*.43,s=Math.min(w,h)*.43;
+const glow=ctx.createRadialGradient(cx,cy,2,cx,cy,s*1.1);glow.addColorStop(0,'rgba(105,238,255,.16)');glow.addColorStop(.55,'rgba(31,160,190,.08)');glow.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+for(const p of particles){const a=p.a+t*p.speed*.15;let x,y,rr=p.r;
+if(rr<.54){let ang=a;let headRx=s*.36,headRy=s*.54;x=cx+Math.cos(ang)*headRx*(.7+.3*p.q);y=cy-s*.35+Math.sin(ang)*headRy*(.75+.25*p.q)}
+else{let u=(rr-.54)/.46;x=cx+(Math.sin(a*1.5+u*4)*.18+Math.cos(a)*.48)*s;y=cy+s*.16+u*s*.55+Math.sin(a*2+t)*s*.035}
+const tw=.45+.55*Math.sin(t*2+p.a*3)**2;ctx.beginPath();ctx.fillStyle='rgba(151,246,255,'+(tw*(classic?.52:.85))+')';ctx.shadowBlur=classic?4:10;ctx.shadowColor='#6deeff';ctx.arc(x,y,p.size*(.6+tw*.6),0,Math.PI*2);ctx.fill()}
+ctx.shadowBlur=0;
+// flowing neural hair ribbons and shoulder contour
+for(let k=0;k<9;k++){ctx.beginPath();for(let j=0;j<=80;j++){let u=j/80,x,y;if(k<6){let side=k%2?1:-1,off=Math.floor(k/2);x=cx+side*(s*(.08+u*.37)+Math.sin(u*8+t+off)*s*.045);y=cy-s*.76+u*s*1.05+off*s*.018}else{x=cx-s*.62+u*s*1.24;y=cy+s*.38+Math.sin(u*Math.PI)*s*.2+(k-6)*s*.025}if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.strokeStyle='rgba(132,239,250,'+(classic?.10:.19)+')';ctx.lineWidth=classic?1:1.5;ctx.shadowBlur=14;ctx.shadowColor='#52eaff';ctx.stroke()}
+ctx.shadowBlur=0;
+}
+resize();addEventListener('resize',resize);draw();
+const newBtn=document.getElementById('newMode'),classicBtn=document.getElementById('classicMode');newBtn.onclick=()=>{classic=false;newBtn.classList.add('active');classicBtn.classList.remove('active')};classicBtn.onclick=()=>{classic=true;classicBtn.classList.add('active');newBtn.classList.remove('active')};
+document.getElementById('settings').onclick=()=>{document.getElementById('voiceText').textContent='settings panel coming soon'};
+document.getElementById('mic').onclick=()=>{document.getElementById('voiceText').textContent='microphone ready'};
+document.getElementById('power').onclick=()=>{active=!active;document.getElementById('voiceText').textContent=active?'love is speaking':'avatar paused';if(active)draw()};
+document.getElementById('talkButton').onclick=()=>{document.getElementById('voiceText').textContent='voice session ready';document.querySelector('.interface').scrollIntoView({behavior:'smooth',block:'center'})};
+})();
+</script>
+</body></html>
