@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#031016"><title>PRILINA — Neural Hologram V6</title>
+<style>
+:root{--cyan:#39eaff;--blue:#368cff;--ice:#c9f8ff;--bg:#02090e}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#09202b 0%,#041118 48%,#02070b 100%);color:#eafaff;font-family:Inter,system-ui,Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(74,195,221,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(74,195,221,.045) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);pointer-events:none}
+#stage{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}.top{position:absolute;top:22px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:flex-start;z-index:3}.eyebrow{font-size:11px;letter-spacing:.34em;color:#8daeb9}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);margin-right:9px}.brand{font-size:18px;font-weight:600;margin-top:7px;letter-spacing:.02em}.timer{font:19px ui-monospace,monospace;letter-spacing:.12em;color:#d9f8ff}.hud{position:absolute;inset:0;pointer-events:none;z-index:2}.orbit{position:absolute;width:min(72vw,430px);aspect-ratio:1;border:1px solid rgba(45,215,242,.28);border-radius:50%;left:50%;top:44%;transform:translate(-50%,-50%);box-shadow:0 0 35px rgba(20,197,232,.05),inset 0 0 45px rgba(20,197,232,.035)}.orbit:before,.orbit:after{content:"";position:absolute;inset:-13px;border:1px dashed rgba(48,220,246,.18);border-radius:50%;animation:spin 35s linear infinite}.orbit:after{inset:14px;border-style:solid;border-color:rgba(48,220,246,.08);animation:spin 55s linear reverse infinite}@keyframes spin{to{transform:rotate(360deg)}}@keyframes loadmove{to{transform:translateX(150%)}}.identity{position:absolute;top:69%;width:100%;text-align:center}.name{font-size:30px;letter-spacing:.22em;font-weight:700;text-shadow:0 0 20px #50eaff}.state{margin-top:12px;color:#b8d1da;font-size:15px}.bars{display:flex;justify-content:center;align-items:center;gap:4px;height:25px;margin-top:23px}.bars i{width:3px;height:5px;background:#18cde4;opacity:.65;border-radius:4px;animation:eq .8s ease-in-out infinite alternate}.bars i:nth-child(3n){animation-delay:.2s}.bars i:nth-child(4n){animation-delay:.4s}@keyframes eq{to{height:19px;opacity:1}}.bottom{position:absolute;bottom:24px;left:0;right:0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:13px}.hint{font-size:12px;color:#63818b}.controls{display:flex;gap:11px;align-items:center}.persona{border:1px solid rgba(89,221,244,.24);background:rgba(5,25,34,.72);color:#bfeaf3;padding:9px 12px;border-radius:22px;font-size:10px;letter-spacing:.08em}.persona.active{background:rgba(20,194,224,.18);border-color:#42eaff;color:#fff;box-shadow:0 0 15px #1ac9e733}.expressions{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}.actions{display:flex;gap:18px;margin-top:2px}.action{border:1px solid rgba(131,203,220,.22);background:rgba(14,31,40,.8);color:#e9fbff;border-radius:50%;width:48px;height:48px;font-size:17px}.action.end{background:#ff4355;border-color:#ff4355;box-shadow:0 0 25px #ff435544}.label{font-size:10px;color:#76949e;text-align:center;margin-top:5px}.side{position:absolute;right:22px;top:50%;transform:translateY(-50%);font:9px ui-monospace,monospace;letter-spacing:.2em;color:#4e7e8c;writing-mode:vertical-rl;z-index:3}.loading{position:absolute;inset:0;display:grid;place-items:center;color:#9bdce8;font:12px ui-monospace;letter-spacing:.2em;z-index:8;background:#02090e}.loading.hide{display:none}@media(max-height:650px){.orbit{width:min(62vw,330px);top:43%}.identity{top:68%}.bottom{bottom:10px;gap:7px}.persona{padding:7px 9px}.hint{display:none}}@media(min-width:700px){.orbit{width:430px;top:46%}.identity{top:75%}.bottom{bottom:26px}.top{left:38px;right:38px;top:30px}}
+</style></head>
+<body><div id="stage"></div><div class="loading" id="loading"><div style="text-align:center">INITIALIZING NEURAL HOLOGRAM<div style="width:180px;height:2px;background:#12323d;margin:16px auto;overflow:hidden"><div style="height:100%;width:40%;background:#39eaff;box-shadow:0 0 14px #39eaff;animation:loadmove 1s ease-in-out infinite alternate"></div></div><div id="loadStatus" style="font-size:10px;opacity:.7">CHECKING GRAPHICS ENGINE</div></div></div>
+<header class="top"><div><div class="eyebrow"><span class="dot"></span>PRILINA · NEURAL INTELLIGENCE</div><div class="brand">NEURAL AVATAR · PARTICLE COUTURE</div></div><div class="timer" id="clock">00:00</div></header>
+<div class="hud"><div class="orbit"></div><div class="identity"><div class="name" id="personaName">A U R A</div><div class="state"><span class="dot"></span><span id="stateText">Standing by</span></div><div class="bars" id="bars"></div></div></div>
+<div class="side">LIVE PARTICLE AVATAR · WEBGL</div>
+<footer class="bottom"><div class="hint">FIVE IDENTITIES · EXPRESSIVE PARTICLE HOLOGRAM</div><div class="controls" id="personas"><button class="persona active" data-id="0">AURA</button><button class="persona" data-id="1">NYX</button><button class="persona" data-id="2">LYRA</button><button class="persona" data-id="3">MIRA</button><button class="persona" data-id="4">ELARA</button></div><div class="expressions"><button class="persona active" data-emotion="calm">CALM</button><button class="persona" data-emotion="happy">HAPPY</button><button class="persona" data-emotion="surprised">SURPRISE</button><button class="persona" data-emotion="sad">SAD</button><button class="persona" data-emotion="thinking">THINK</button></div><div class="actions"><div><button class="action" id="listen">◖</button><div class="label">Listen</div></div><div><button class="action end" id="speak">✦</button><div class="label">Speak demo</div></div></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{
+const stage=document.getElementById('stage'),loading=document.getElementById('loading'),loadStatus=document.getElementById('loadStatus');if(!window.THREE){loading.innerHTML='THREE.JS FAILED TO LOAD — CHECK INTERNET';return}
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);camera.position.set(0,0,8.7);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<600?1.25:1.6));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x000000,0);stage.appendChild(renderer.domElement);
+const root=new THREE.Group();scene.add(root);
+const palettes=[0x69dcff,0x4a9dff,0x8eeaff,0x8ce9ff,0x66cfff],materials=[];
+const N=Math.min(18500,innerWidth<600?12500:18500),fabricMask=new Uint8Array(N),positions=new Float32Array(N*3),targets=new Float32Array(N*3),colors=new Float32Array(N*3),sizes=new Float32Array(N);
+const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));geo.setAttribute('color',new THREE.BufferAttribute(colors,3));geo.setAttribute('aSize',new THREE.BufferAttribute(sizes,1));
+const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,uniforms:{uPixelRatio:{value:Math.min(devicePixelRatio,innerWidth<600?1.25:1.6)}},vertexShader:`attribute float aSize; varying vec3 vColor; void main(){vColor=color; vec4 mv=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mv; gl_PointSize=clamp(aSize*2.0*uPixelRatio*(7.0/max(1.0,-mv.z)),1.0,8.0);}`,fragmentShader:`varying vec3 vColor; void main(){vec2 p=gl_PointCoord-vec2(0.5); float d=length(p); if(d>0.5) discard; float core=1.0-smoothstep(0.03,0.5,d); float halo=exp(-d*10.0)*0.42; gl_FragColor=vec4(vColor,core*0.82+halo);}`});
+const cloud=new THREE.Points(geo,mat);root.add(cloud);
+let persona=0,mode='idle',talkUntil=0;const rand=(a,b)=>a+Math.random()*(b-a);
+function put(arr,i,x,y,z){arr[i*3]=x;arr[i*3+1]=y;arr[i*3+2]=z}
+function surfaceEllipsoid(cx,cy,cz,rx,ry,rz){let u=Math.random()*Math.PI*2,v=Math.acos(rand(-1,1));return [cx+rx*Math.sin(v)*Math.cos(u),cy+ry*Math.cos(v),cz+rz*Math.sin(v)*Math.sin(u)]}
+function build(id){
+ const hair=[1.02,.78,1.16,1.04,1.24][id],faceW=[.82,.85,.76,.79,.74][id],faceH=[1.00,.96,1.04,1.00,1.06][id],shift=[0,-.04,.06,.02,-.02][id];
+ for(let i=0;i<N;i++){
+  fabricMask[i]=0;
+  let x,y,z,r=Math.random();
+  if(r<.55){
+   // Dense front-facing facial surface, tapered jaw and rounded chin.
+   let yn=rand(-.99,.99),jaw=.70+.30*Math.max(0,(yn+.28)/1.28);
+   let width=faceW*Math.sqrt(Math.max(.025,1-yn*yn))*jaw;
+   let xn=rand(-.98,.98),xx=xn*width;
+   let eyeSocket=Math.exp(-Math.pow((Math.abs(xn)-.34)/.19,2))*Math.exp(-Math.pow((yn-.16)/.12,2));
+   let cheek=.055*Math.exp(-Math.pow((Math.abs(xn)-.56)/.22,2))*Math.exp(-Math.pow((yn+.18)/.28,2));
+   let nose=.19*Math.exp(-Math.pow(xn/.16,2))*Math.exp(-Math.pow((yn+.03)/.48,2));
+   x=shift+xx;y=.65+yn*faceH;
+   z=.08+.48*Math.sqrt(Math.max(.015,1-xn*xn))*Math.sqrt(Math.max(.02,1-yn*yn))+cheek+nose-eyeSocket*.035;
+  }else if(r<.79){
+   // Hair cap plus dense side locks: retain V2's recognizable silhouette.
+   let side=Math.random()<.5?-1:1,t=Math.random();
+   if(Math.random()<.52){
+    let p=surfaceEllipsoid(shift,.90,-.03,faceW*1.16,faceH*1.08,.64);
+    x=p[0];y=p[1];z=p[2]-.035;
+   }else{
+    x=shift+side*(faceW*.72+rand(-.08,.28));
+    y=.91-t*(1.78*hair);z=rand(-.12,.48);
+   }
+  }else if(r<.93){
+   // Neck and shoulder silhouette, partly covered by a graceful sari drape.
+   let section=Math.random();
+   if(section<.25){
+    let p=surfaceEllipsoid(shift,.02,-.02,.29,.55,.31);x=p[0];y=p[1];z=p[2];
+   }else if(section<.52){
+    let p=surfaceEllipsoid(shift,-.91,.0,1.30,.52,.48);x=p[0];y=p[1];z=p[2];
+   }else{
+    // Flowing pallu: a curved diagonal cloth panel over the shoulder and chest.
+    let t=Math.random(),v=rand(-1,1);
+    let centerX=shift-.68+1.34*t;
+    let centerY=.72-1.93*t;
+    let width=.10+.22*Math.sin(Math.PI*t);
+    x=centerX+v*width;
+    y=centerY+v*.13+Math.sin(t*Math.PI*2)*.035;
+    z=.49+.19*Math.sin(Math.PI*t)+.045*(1-v*v);
+    fabricMask[i]=1;
+   }
+  }else{
+   // More deliberate, ribbon-like long hair locks around the face and shoulders.
+   let side=Math.random()<.5?-1:1,t=Math.random();
+   let lock=Math.floor(Math.random()*8),u=rand(-.5,.5);
+   x=shift+side*(.47+lock*.045+t*.34+u*.055+Math.sin(t*6+lock)*.045);
+   y=1.54-t*2.58*hair+Math.abs(u)*.12;
+   z=.04+Math.sin(t*8+lock)*.14+rand(-.025,.025);
+  }
+  // Facial landmarks: paired eyes/brows, nose bridge and a defined lip line.
+  if(i%17===0){
+   let f=Math.random(),side=Math.random()<.5?-1:1;
+   if(f<.30){
+    let a=rand(-1,1);x=shift+side*(.265+a*.145);y=.75+Math.sin((a+1)*Math.PI/2)*.043;z=.57+rand(0,.035);
+   }else if(f<.47){
+    let a=rand(-1,1);x=shift+side*(.265+a*.16);y=.90+Math.sin((a+1)*Math.PI/2)*.043;z=.55+rand(0,.035);
+   }else if(f<.66){
+    let a=rand(-1,1);x=shift+a*.055;y=.64-a*.36;z=.66+Math.max(0,1-Math.abs(a))* .10;
+   }else{
+    let a=rand(-1,1);x=shift+a*.18;y=.13-Math.sin((a+1)*Math.PI/2)*.04;z=.60+rand(0,.035);
+   }
+  }
+  put(targets,i,x,y,z);
+ }
+ const c=new THREE.Color(palettes[id]);
+ for(let i=0;i<N;i++){
+  let k=i*3,glow=Math.random(),faceSpark=(i%17===0)?1.35:1;
+  if(fabricMask[i]){
+   // Cool turquoise sari fabric with fine warm-gold woven border glints.
+   let gold=(i%9===0);
+   colors[k]=gold?1.15:.18+glow*.20;
+   colors[k+1]=gold?.72:.72+glow*.22;
+   colors[k+2]=gold?.30:.86+glow*.25;
+   sizes[i]=rand(.55,1.35)*(gold?1.25:1);
+  }else{
+   colors[k]=c.r*(.55+glow*.7)*faceSpark;
+   colors[k+1]=c.g*(.58+glow*.55)*faceSpark;
+   colors[k+2]=c.b*(.72+glow*.45)*faceSpark;
+   sizes[i]=rand(.48,1.45)*(i%17===0?1.18:1);
+  }
+ }
+ geo.attributes.color.needsUpdate=true;geo.attributes.aSize.needsUpdate=true;
+ document.getElementById('personaName').textContent=['A U R A','N Y X','L Y R A','M I R A','E L A R A'][id];
+ document.querySelectorAll('#personas .persona').forEach(b=>b.classList.toggle('active',+b.dataset.id===id));
+}
+const start=new Float32Array(N*3);for(let i=0;i<N;i++){put(start,i,rand(-2.3,2.3),rand(-2.5,2.5),rand(-.8,.8));sizes[i]=rand(.5,1.5)}
+build(0);for(let i=0;i<N*3;i++){positions[i]=targets[i];start[i]=targets[i]}geo.attributes.position.needsUpdate=true;
+let morph=1,clockStart=Date.now();
+function setPersona(id){if(id===persona)return;for(let i=0;i<N;i++)put(start,i,positions[i*3],positions[i*3+1],positions[i*3+2]);persona=id;build(id);morph=0}
+document.querySelectorAll('#personas .persona').forEach(b=>b.addEventListener('click',()=>setPersona(Number(b.dataset.id))));
+document.getElementById('listen').onclick=()=>{mode=mode==='listening'?'idle':'listening';setEmotion('calm');document.getElementById('stateText').textContent=mode==='listening'?'Listening':'Standing by'};
+document.getElementById('speak').onclick=()=>{
+ mode='speaking';talkUntil=Date.now()+5200;setEmotion('happy');document.getElementById('stateText').textContent='Speaking · demo';
+ if('speechSynthesis' in window){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance('আমি প্রিলিনা। তোমার সঙ্গে কথা বলতে পেরে ভালো লাগছে।');u.lang='bn-BD';u.rate=.92;u.onend=()=>{mode='idle';mouthOpen=0;document.getElementById('stateText').textContent='Standing by'};window.speechSynthesis.speak(u)}
+};
+const bars=document.getElementById('bars');for(let i=0;i<25;i++){let el=document.createElement('i');el.style.animationDelay=(i*.035)+'s';bars.appendChild(el)}
+const clock=document.getElementById('clock');let last=0;
+
+// Separate animated facial feature particles: eyelids, irises, brows and lips.
+const facialGroup=new THREE.Group();root.add(facialGroup);
+const facialPositions=[],facialMeta=[],facialColors=[];
+function addFeature(type,side,t,x,y,z,color=0xb8f6ff){
+ facialPositions.push(x,y,z);facialMeta.push({type,side,t,x,y,z});
+ const c=new THREE.Color(color);facialColors.push(c.r,c.g,c.b);
+}
+function makeFaceFeatures(){
+ for(const side of [-1,1]){
+  for(let j=0;j<100;j++){let t=j/99,x=side*(.265+(t-.5)*.29),arch=Math.sin(t*Math.PI);
+   addFeature('eyeUpper',side,t,x,.75+arch*.045,.635,0xc9fbff);
+   addFeature('eyeLower',side,t,x,.75-arch*.034,.625,0x72dfff);
+  }
+  for(let j=0;j<80;j++){let t=j/79,a=t*Math.PI*2;
+   addFeature('iris',side,t,side*.265+Math.cos(a)*.052,.75+Math.sin(a)*.052,.65,0x7feaff);
+   addFeature('pupil',side,t,side*.265+Math.cos(a)*.026,.75+Math.sin(a)*.026,.663,0xe8fdff);
+  }
+  for(let j=0;j<70;j++){let t=j/69,x=side*(.265+(t-.5)*.31),y=.90+Math.sin(t*Math.PI)*.045;
+   addFeature('brow',side,t,x,y,.615,0x91dfff);
+  }
+ }
+ for(let j=0;j<120;j++){let t=j/119,x=(t-.5)*.37;
+  addFeature('lipUpper',0,t,x,.135+Math.sin(t*Math.PI)*.032+Math.abs(t-.5)*.012,.665,0xb7f8ff);
+  addFeature('lipLower',0,t,x,.115-Math.sin(t*Math.PI)*.035,.668,0x68dfff);
+ }
+ for(let j=0;j<100;j++){let t=j/99,a=t*Math.PI*2;
+  addFeature('mouthInner',0,t,Math.cos(a)*.145,.125+Math.sin(a)*.008,.657,0x368cae);
+ }
+ for(let side of [-1,1])for(let j=0;j<42;j++){let t=j/41;
+  addFeature('smileLine',side,t,side*(.20+t*.10),.115-t*.055,.60,0x6ecde9);
+ }
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(facialPositions,3));
+ g.setAttribute('color',new THREE.Float32BufferAttribute(facialColors,3));
+ const m=new THREE.PointsMaterial({size:.022,vertexColors:true,transparent:true,opacity:.98,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});
+ facialGroup.add(new THREE.Points(g,m));return g;
+}
+const faceGeo=makeFaceFeatures();let emotion='calm',mouthOpen=0,audioLevel=0,visemeIntensity=0,blink=0,nextBlink=performance.now()+1800;
+let analyser=null,audioData=null,audioContext=null;let gazeX=0,gazeY=0,targetGazeX=0,targetGazeY=0;addEventListener('pointermove',e=>{targetGazeX=(e.clientX/innerWidth-.5)*.035;targetGazeY=-(e.clientY/innerHeight-.5)*.025},{passive:true});
+function setEmotion(value){emotion=value;document.querySelectorAll('[data-emotion]').forEach(b=>b.classList.toggle('active',b.dataset.emotion===value));}
+document.querySelectorAll('[data-emotion]').forEach(b=>b.addEventListener('click',()=>{setEmotion(b.dataset.emotion);document.getElementById('stateText').textContent=b.dataset.emotion[0].toUpperCase()+b.dataset.emotion.slice(1)}));
+function setViseme(name,intensity=1){
+ const values={sil:0,aa:.9,oh:.65,ee:.28,oo:.48,mm:.06,ff:.12,th:.16};
+ visemeIntensity=(values[name]??.35)*Math.max(0,Math.min(1,intensity));
+}
+window.prilinaAvatar={
+ setEmotion,
+ setViseme,
+ setAudioSource:async function(mediaElement){
+  try{audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
+   const source=audioContext.createMediaElementSource(mediaElement);analyser=audioContext.createAnalyser();analyser.fftSize=512;source.connect(analyser);analyser.connect(audioContext.destination);audioData=new Uint8Array(analyser.fftSize);await audioContext.resume();return true;
+  }catch(e){console.warn('Connect the audio element once only; use viseme callbacks for precise sync.',e);return false}
+ }
+};
+function updateFace(now,t){
+ if(now>nextBlink&&blink<=0){blink=1;nextBlink=now+rand(2600,5200)}
+ blink=Math.max(0,blink-.16);gazeX+=(targetGazeX-gazeX)*.035;gazeY+=(targetGazeY-gazeY)*.035;
+ if(analyser&&audioData){analyser.getByteTimeDomainData(audioData);let sum=0;for(let i=0;i<audioData.length;i++){let v=(audioData[i]-128)/128;sum+=v*v}audioLevel=Math.min(1,Math.sqrt(sum/audioData.length)*4.5)}
+ const talking=mode==='speaking';
+ const targetOpen=Math.max(audioLevel,visemeIntensity,talking?(0.08+Math.abs(Math.sin(t*7.2)+.35*Math.sin(t*12.1))*.28):0);
+ mouthOpen+=(targetOpen-mouthOpen)*.28;
+ const smile=emotion==='happy'?1:emotion==='surprised'?-0.08:emotion==='sad'?-.48:emotion==='thinking'?.12:0;
+ const surprise=emotion==='surprised'?1:0;
+ const p=faceGeo.attributes.position.array;
+ for(let i=0;i<facialMeta.length;i++){
+  const m=facialMeta[i],k=i*3;let x=m.x,y=m.y,z=m.z;
+  if(m.type==='eyeUpper'){y-=blink*(.012+Math.sin(m.t*Math.PI)*.070);y+=surprise*.012}
+  if(m.type==='eyeLower'){y+=blink*.018}
+  if(m.type==='iris'||m.type==='pupil'){x+=gazeX+Math.sin(t*.75)*.003;y+=gazeY+Math.sin(t*.52)*.003;y-=blink*.055}
+  if(m.type==='lipUpper'||m.type==='lipLower'){
+   const u=(m.t-.5)*2,corner=Math.pow(Math.abs(u),1.5);
+   y+=smile*corner*.065;
+   if(m.type==='lipUpper')y+=mouthOpen*(.018+Math.sin(m.t*Math.PI)*.055);
+   else y-=mouthOpen*(.018+Math.sin(m.t*Math.PI)*.065);
+  }
+  if(m.type==='mouthInner'){y+=(m.y-.125)*mouthOpen*5;z+=.004}
+  if(m.type==='smileLine'){y+=smile*(.04+m.t*.018)}
+  p[k]=x;p[k+1]=y;p[k+2]=z;
+ }
+ faceGeo.attributes.position.needsUpdate=true;
+}
+function animate(now){requestAnimationFrame(animate);let t=now*.001;if(morph<1)morph=Math.min(1,morph+.025);
+ if(mode==='speaking'&&Date.now()>talkUntil){mode='idle';document.getElementById('stateText').textContent='Standing by'}
+ const p=geo.attributes.position.array;for(let i=0;i<N;i++){let k=i*3,tx=targets[k],ty=targets[k+1],tz=targets[k+2],f=morph;let wave=Math.sin(t*1.5+i*.017)*.009; p[k]=start[k]+(tx-start[k])*f+wave;p[k+1]=start[k+1]+(ty-start[k+1])*f+Math.sin(t*1.2+i*.021)*.009;p[k+2]=start[k+2]+(tz-start[k+2])*f+Math.sin(t*1.7+i*.013)*.025}
+ geo.attributes.position.needsUpdate=true;updateFace(now,t);root.rotation.y=Math.sin(t*.35)*.075;root.rotation.x=Math.sin(t*.27)*.025;root.position.y=Math.sin(t*.8)*.045;
+ const elapsed=Math.floor((Date.now()-clockStart)/1000);if(elapsed!==last){last=elapsed;clock.textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0')}
+ renderer.render(scene,camera);if(!firstFrame){firstFrame=true;loadStatus.textContent='HOLOGRAM ONLINE';requestAnimationFrame(()=>loading.classList.add('hide'))}}
+let firstFrame=false;requestAnimationFrame(animate);renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();loading.classList.remove('hide');loadStatus.textContent='GRAPHICS CONTEXT LOST — RELOAD PAGE'});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<600?1.25:1.6));mat.uniforms.uPixelRatio.value=Math.min(devicePixelRatio,innerWidth<600?1.25:1.6)});
+let paused=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){paused=true;}else if(paused){paused=false;requestAnimationFrame(animate);}});
+})();
+</script></body></html>
