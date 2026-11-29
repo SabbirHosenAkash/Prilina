@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#050b10"><title>PRILINA AURA V10 — Pure Code Neural Human</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03090e;color:#eafaff;font-family:Inter,system-ui,Arial,sans-serif}#view{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 40%,#12303b 0%,#07131b 48%,#02070b 100%)}canvas{display:block;width:100%;height:100%}.hud{position:absolute;inset:0;pointer-events:none}.head{position:absolute;top:18px;left:18px;right:18px;display:flex;justify-content:space-between}.brand{font-size:9px;letter-spacing:.22em;color:#8baeb9}.brand b{display:block;color:#edfcff;font-size:15px;margin-top:6px}.status{font:9px ui-monospace,monospace;color:#54eaff;letter-spacing:.1em}.ring{position:absolute;left:50%;top:45%;width:min(88vw,540px);aspect-ratio:1;transform:translate(-50%,-50%);border:1px solid #53eaff20;border-radius:50%;box-shadow:0 0 65px #34eaff0c,inset 0 0 50px #34eaff08}.ring:before{content:"";position:absolute;inset:-12px;border:1px dashed #4be9ff25;border-radius:50%;animation:spin 50s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.caption{position:absolute;top:76%;width:100%;text-align:center}.name{font-size:23px;letter-spacing:.3em;text-shadow:0 0 20px #45eaff}.sub{margin-top:6px;color:#8faeb8;font-size:9px;letter-spacing:.13em}.bottom{position:absolute;bottom:17px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:9px;pointer-events:auto}.chips{display:flex;gap:7px}.chip,.act{border:1px solid #31515b;border-radius:22px;padding:9px 13px;background:#07161edc;color:#c5e4eb;font-size:9px;letter-spacing:.08em}.chip.active{border-color:#48eaff;color:white;box-shadow:0 0 17px #35eaff2b}.act{width:43px;height:43px;border-radius:50%;font-size:16px}.load{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#040b10;color:#a5efff;font:10px ui-monospace,monospace;letter-spacing:.15em;text-align:center;transition:opacity .5s}.load.hide{opacity:0;pointer-events:none}.bar{height:2px;width:180px;background:#17333d;margin:15px auto;overflow:hidden}.bar:after{content:"";display:block;width:40%;height:100%;background:#45eaff;animation:move 1s ease-in-out infinite alternate}@keyframes move{to{transform:translateX(150%)}}@media(max-height:680px){.caption{top:73%}.bottom{bottom:7px}.ring{top:43%;width:min(72vh,430px)}}@media(min-width:700px){.head{top:28px;left:34px;right:34px}.caption{top:78%}.bottom{bottom:24px}}
+</style></head><body><div id="view"></div><div class="load" id="load"><div>BUILDING PURE-CODE NEURAL HUMAN<div class="bar"></div><span id="progress">GENERATING FACE · EYES · HAIR · BODY</span></div></div>
+<div class="hud"><header class="head"><div class="brand">PRILINA · NEURAL IDENTITY<b>PURE CODE HUMAN AVATAR</b></div><div class="status" id="status">● GENERATING</div></header><div class="ring"></div><div class="caption"><div class="name">A U R A</div><div class="sub" id="mood">PROCEDURAL HUMAN GEOMETRY · NEURAL HOLOGRAM</div></div></div>
+<div class="bottom"><div class="chips"><button class="chip" id="human">HUMAN</button><button class="chip active" id="holo">NEURAL HOLOGRAM</button><button class="chip" id="field">PARTICLE FIELD</button></div><div class="chips"><button class="act" id="rotate">↻</button><button class="act" id="voice">✦</button></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const view=document.getElementById('view'),load=document.getElementById('load'),status=document.getElementById('status');
+const scene=new THREE.Scene();const camera=new THREE.PerspectiveCamera( thirty=32,innerWidth/innerHeight,.1,100);camera.position.set(0,1.25,5.5);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;view.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xc9f5ff,0x17232c,2.0));const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(2,4,5);scene.add(key);const fill=new THREE.PointLight(0x36dfff,22,9);fill.position.set(-2,2,2);scene.add(fill);const rim=new THREE.PointLight(0x167dff,16,8);rim.position.set(2,1,-2);scene.add(rim);
+const root=new THREE.Group();scene.add(root);let mode='holo',autoRotate=true,particles,particleMaterial,face,faceMaterial,mouth,upperLip,lowerLip,eyeL,eyeR,irisL,irisR, lids=[],hairLocks=[],blink=0,speech=0,speechUntil=0,smile=0;
+const skin=new THREE.MeshPhysicalMaterial({color:0x9aabb0,roughness:.48,metalness:.12,clearcoat:.22,clearcoatRoughness:.35});
+const skinHolo=new THREE.MeshStandardMaterial({color:0x5ccde0,roughness:.42,metalness:.5,emissive:0x073f53,emissiveIntensity:.34});
+const dark=new THREE.MeshStandardMaterial({color:0x07131c,metalness:.55,roughness:.26,emissive:0x052536,emissiveIntensity:.3});
+const glow=new THREE.MeshBasicMaterial({color:0x65efff});
+const hairMat=new THREE.MeshStandardMaterial({color:0x101d2b,metalness:.42,roughness:.3,emissive:0x063448,emissiveIntensity:.42});
+const hairGlow=new THREE.MeshBasicMaterial({color:0x42dfff,transparent:true,opacity:.48});
+function mesh(g,m,p,s,par=root){const o=new THREE.Mesh(g,m);o.position.set(...p);if(s)o.scale.set(...s);par.add(o);return o}
+function ell(p,s,m=skin,par=root){return mesh(new THREE.SphereGeometry(1,40,28),m,p,s,par)}
+// Custom oval face surface: tapered jaw, broad cheekbones, rounded forehead, gently projected nose area.
+function makeFace(){const verts=[],uv=[],idx=[],N=72,R=56;for(let j=0;j<=R;j++){const v=j/R, y=1.02-v*1.48;for(let i=0;i<=N;i++){const a=(i/N-.5)*Math.PI;const jaw=THREE.MathUtils.smoothstep(y,-.43,.42);const w=(.34+.19*jaw)*Math.cos(a);const cheek=Math.exp(-Math.pow((y-.03)/.27,2))*.035*Math.pow(Math.sin(a),2);const z=.025+.205*Math.cos(a)*(0.75+.25*Math.cos(a))-cheek;verts.push(w,y,z);uv.push(i/N,1-v)}}for(let j=0;j<R;j++)for(let i=0;i<N;i++){const a=j*(N+1)+i,b=a+N+1;idx.push(a,b,a+1,b,b+1,a+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();faceMaterial=skin;face=mesh(g,skin,[0,0,0],null);return face}
+function tube(points,r,mat,parent=root,segments=40){const c=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));const o=new THREE.Mesh(new THREE.TubeGeometry(c,segments,r,8,false),mat);parent.add(o);return o}
+function buildHuman(){
+ // neck, shoulders and upper torso
+ ell([0,-.72,-.04],[.22,.48,.22]);ell([0,-1.27,-.12],[.76,.48,.34]);ell([-.52,-1.18,-.1],[.48,.24,.28]);ell([.52,-1.18,-.1],[.48,.24,.28]);
+ makeFace();
+ // jaw/chin subtle form
+ ell([0,-.34,.105],[.22,.12,.12],skin);
+ // cheek volume and nose bridge/tip/nostrils
+ ell([-.235,.02,.115],[.14,.16,.105]);ell([.235,.02,.115],[.14,.16,.105]);
+ ell([0,.02,.245],[.065,.22,.09]);ell([0,-.115,.285],[.09,.075,.09]);
+ ell([-.067,-.14,.255],[.045,.035,.04],dark);ell([.067,-.14,.255],[.045,.035,.04],dark);
+ // ears
+ for(const s of [-1,1]){ell([s*.49,.22,0],[.095,.19,.085]);ell([s*.51,.22,.065],[.043,.11,.025],dark)}
+ // eye sockets, whites, irises, pupils, brows and lids
+ for(const s of [-1,1]){const x=s*.19;ell([x,.34,.172],[.145,.085,.075],dark);ell([x,.34,.207],[.112,.052,.045],skin);const eye=ell([x,.34,.238],[.091,.041,.027],new THREE.MeshPhysicalMaterial({color:0xd7edf0,roughness:.18,clearcoat:1}));lids.push(eye);const iris=ell([x,.34,.263],[.035,.035,.014],new THREE.MeshStandardMaterial({color:0x28b7ce,metalness:.3,roughness:.2,emissive:0x075b70}));ell([x,.34,.275],[.016,.02,.009],dark);ell([x-.009,.354,.284],[.006,.006,.004],glow);if(s<0){eyeL=eye;irisL=iris}else{eyeR=eye;irisR=iris}tube([[x-.12,.425,.19],[x-.06,.45,.22],[x,.455,.22],[x+.07,.44,.21],[x+.12,.415,.18]],.018,hairMat)}
+ // lips: custom flexible upper/lower lip meshes, opening is dark cavity behind
+ mouth=ell([0,-.205,.242],[.115,.025,.024],dark);
+ upperLip=tube([[-.115,-.198,.26],[-.065,-.185,.28],[0,-.196,.286],[.065,-.185,.28],[.115,-.198,.26]],.018,new THREE.MeshStandardMaterial({color:0x537d87,metalness:.24,roughness:.34}));
+ lowerLip=tube([[-.11,-.207,.26],[-.055,-.225,.278],[0,-.229,.284],[.055,-.225,.278],[.11,-.207,.26]],.018,new THREE.MeshStandardMaterial({color:0x7aaab2,metalness:.2,roughness:.35}));
+ // long open hair cap and layered flowing strands behind shoulders
+ ell([0,.72,-.085],[.39,.43,.34],hairMat);
+ for(const s of [-1,1]){
+  // broad side locks frame cheeks and flow to chest
+  for(let k=0;k<11;k++){const q=k/10, x=s*(.30+q*.17), sway=q*.055;const pts=[[s*(.12+q*.13),.99,-.015],[s*(.36+q*.07),.75,-.09],[s*(.48+q*.09),.36,-.16],[s*(.48+q*.12+sway),-.18,-.20],[s*(.40+q*.16+sway),-.75,-.12]];const strand=tube(pts,.012+(1-q)*.009,k%3===0?hairGlow:hairMat,root,48);hairLocks.push({obj:strand,phase:k*.55+s*1.3,base:sway})}
+  // rear long layers
+  for(let k=0;k<8;k++){const q=k/7;const pts=[[s*(.04+q*.25),.95,-.22],[s*(.24+q*.22),.55,-.32],[s*(.33+q*.23),.0,-.34],[s*(.34+q*.2),-.55,-.27],[s*(.25+q*.18),-1.0,-.18]];const strand=tube(pts,.009,hairMat,root,48);hairLocks.push({obj:strand,phase:k*.6+s*2,base:0})}
+ }
+ // crown swept hairline strands
+ for(let i=0;i<17;i++){const x=(i/16-.5)*.62;tube([[x,.94,.10],[x*.8,1.08,.03],[x*.65,1.12,-.12],[x*.8,1.0,-.25]],.009,i%3===0?hairGlow:hairMat,root,24)}
+ // forehead/temple fine neural accents
+ for(let s of [-1,1]){tube([[s*.30,.55,.13],[s*.36,.35,.15],[s*.39,.12,.12]],.003,glow)}
+}
+buildHuman();
+// Surface-sampled neural particle cloud on generated geometry and forms.
+function makeParticles(){const points=[];root.updateMatrixWorld(true);root.traverse(o=>{if(!o.isMesh||!o.geometry?.attributes?.position)return;const pos=o.geometry.attributes.position;const step=Math.max(1,Math.floor(pos.count/500));for(let i=0;i<pos.count;i+=step){const v=new THREE.Vector3().fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld);points.push(v.x,v.y,v.z)}});const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(points,3));particleMaterial=new THREE.PointsMaterial({color:0x72edff,size:.012,transparent:true,opacity:.72,depthWrite:false,blending:THREE.AdditiveBlending});particles=new THREE.Points(g,particleMaterial);root.add(particles)}
+makeParticles();
+function setMode(m){mode=m;document.querySelectorAll('.chip').forEach(b=>b.classList.toggle('active',b.id===m||b.id==='human'&&m==='real'));const holo=m==='holo',field=m==='field';root.traverse(o=>{if(!o.isMesh||o===particles)return;if(o.material===glow||o.material===hairGlow)return;o.material= (holo||field)?skinHolo:skin});hairLocks.forEach(x=>x.obj.material=hairMat);particles.visible=holo||field;if(particleMaterial)particleMaterial.opacity=field?.98:.68;status.textContent=holo?'● NEURAL HOLOGRAM':field?'● PARTICLE FIELD':'● HUMAN FORM';}
+document.getElementById('human').onclick=()=>setMode('real');document.getElementById('holo').onclick=()=>setMode('holo');document.getElementById('field').onclick=()=>setMode('field');
+function setSpeechLevel(v){speech=THREE.MathUtils.clamp(Number(v)||0,0,1);speechUntil=performance.now()+220}window.prilinaSetSpeechLevel=setSpeechLevel;
+window.prilinaSpeak=(text,lang='bn-BD')=>{if(!('speechSynthesis'in window))return false;const u=new SpeechSynthesisUtterance(String(text));u.lang=lang;u.onboundary=e=>{const q=String(text).slice(e.charIndex||0,(e.charIndex||0)+5).toLowerCase();setSpeechLevel(/[aàeéiíoóuúআইঈউএওঅােিীুূোৌ]/.test(q)?.86:.32)};u.onend=()=>setSpeechLevel(0);u.onerror=()=>setSpeechLevel(0);speechSynthesis.cancel();speechSynthesis.speak(u);return true};
+function animate(t){requestAnimationFrame(animate);const active=performance.now()<speechUntil?speech:0;const mouthOpen=.006+active*.065+Math.sin(t*.008)*.002;mouth.scale.y=1+active*2.2;mouth.scale.x=1+active*.15;upperLip.position.y=active*.012;lowerLip.position.y=-active*.015;upperLip.scale.y=1+active*.35;lowerLip.scale.y=1+active*.4;const b=Math.pow(Math.max(0,Math.sin(t*.00125)),42);lids.forEach(e=>e.scale.y=1-b*.88);if(eyeL&&irisL){irisL.position.x=-.19+Math.sin(t*.0007)*.012;irisR.position.x=.19+Math.sin(t*.0007)*.012}hairLocks.forEach(h=>{h.obj.rotation.z=Math.sin(t*.00115+h.phase)*.028;h.obj.rotation.x=Math.sin(t*.0009+h.phase)*.016});particles.rotation.y=Math.sin(t*.00022)*.025;if(autoRotate)root.rotation.y+=(Math.sin(t*.00025)*.065-root.rotation.y)*.02;renderer.render(scene,camera)}let autoRotate=true;animate(0);
+document.getElementById('rotate').onclick=()=>{autoRotate=!autoRotate;document.getElementById('mood').textContent=autoRotate?'SLOW NATURAL MOVEMENT':'MOVEMENT PAUSED'};document.getElementById('voice').onclick=()=>{document.getElementById('mood').textContent='VOICE DEMO · TTS LIP MOVEMENT';window.prilinaSpeak('Hello, I am Aura. I am here with you.','en-US')};
+setMode('holo');status.textContent='● PURE CODE AVATAR READY';document.getElementById('progress').textContent='NEURAL FACE AND LONG HAIR GENERATED';setTimeout(()=>load.classList.add('hide'),650);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
