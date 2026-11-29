@@ -19,6 +19,7 @@
 | 9 | Stonic PC Link Voice Call | [Open Page](https://sabbirhosenakash.github.io/Prilina/stonic-pc-link-voice-call.html) | [Source](https://github.com/SabbirHosenAkash/Prilina/blob/main/stonic-pc-link-voice-call.html) |
 | 10 | Prilina Ultra-Realistic Holographic Female Assistant | [Open Page](https://sabbirhosenakash.github.io/Prilina/prilina-ultra-realistic-holographic-female-assistant.html) | [Source](https://github.com/SabbirHosenAkash/Prilina/blob/main/prilina-ultra-realistic-holographic-female-assistant.html) |
 | 11 | Prilina Ethereal Neural Core v5.2 | [Open Page](https://sabbirhosenakash.github.io/Prilina/prilina-ethereal-neural-core-v5-2.html) | [Source](https://github.com/SabbirHosenAkash/Prilina/blob/main/prilina-ethereal-neural-core-v5-2.html) |
+| 12 | Prilina Particle Hologram Bust | [Open Page](https://sabbirhosenakash.github.io/Prilina/prilina-particle-hologram-bust.html) | [Source](https://github.com/SabbirHosenAkash/Prilina/blob/main/prilina-particle-hologram-bust.html) |
 
 ## Repository
 
