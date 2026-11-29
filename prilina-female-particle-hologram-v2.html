@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#031016"><title>PRILINA — Female Particle Hologram</title>
+<style>
+:root{--cyan:#39eaff;--blue:#368cff;--ice:#c9f8ff;--bg:#02090e}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#09202b 0%,#041118 48%,#02070b 100%);color:#eafaff;font-family:Inter,system-ui,Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(74,195,221,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(74,195,221,.045) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);pointer-events:none}
+#stage{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}.top{position:absolute;top:22px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:flex-start;z-index:3}.eyebrow{font-size:11px;letter-spacing:.34em;color:#8daeb9}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);margin-right:9px}.brand{font-size:18px;font-weight:600;margin-top:7px;letter-spacing:.02em}.timer{font:19px ui-monospace,monospace;letter-spacing:.12em;color:#d9f8ff}.hud{position:absolute;inset:0;pointer-events:none;z-index:2}.orbit{position:absolute;width:min(72vw,430px);aspect-ratio:1;border:1px solid rgba(45,215,242,.28);border-radius:50%;left:50%;top:44%;transform:translate(-50%,-50%);box-shadow:0 0 35px rgba(20,197,232,.05),inset 0 0 45px rgba(20,197,232,.035)}.orbit:before,.orbit:after{content:"";position:absolute;inset:-13px;border:1px dashed rgba(48,220,246,.18);border-radius:50%;animation:spin 35s linear infinite}.orbit:after{inset:14px;border-style:solid;border-color:rgba(48,220,246,.08);animation:spin 55s linear reverse infinite}@keyframes spin{to{transform:rotate(360deg)}}.identity{position:absolute;top:69%;width:100%;text-align:center}.name{font-size:30px;letter-spacing:.22em;font-weight:700;text-shadow:0 0 20px #50eaff}.state{margin-top:12px;color:#b8d1da;font-size:15px}.bars{display:flex;justify-content:center;align-items:center;gap:4px;height:25px;margin-top:23px}.bars i{width:3px;height:5px;background:#18cde4;opacity:.65;border-radius:4px;animation:eq .8s ease-in-out infinite alternate}.bars i:nth-child(3n){animation-delay:.2s}.bars i:nth-child(4n){animation-delay:.4s}@keyframes eq{to{height:19px;opacity:1}}.bottom{position:absolute;bottom:24px;left:0;right:0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:13px}.hint{font-size:12px;color:#63818b}.controls{display:flex;gap:11px;align-items:center}.persona{border:1px solid rgba(89,221,244,.24);background:rgba(5,25,34,.72);color:#bfeaf3;padding:9px 12px;border-radius:22px;font-size:10px;letter-spacing:.08em}.persona.active{background:rgba(20,194,224,.18);border-color:#42eaff;color:#fff;box-shadow:0 0 15px #1ac9e733}.actions{display:flex;gap:18px;margin-top:2px}.action{border:1px solid rgba(131,203,220,.22);background:rgba(14,31,40,.8);color:#e9fbff;border-radius:50%;width:48px;height:48px;font-size:17px}.action.end{background:#ff4355;border-color:#ff4355;box-shadow:0 0 25px #ff435544}.label{font-size:10px;color:#76949e;text-align:center;margin-top:5px}.side{position:absolute;right:22px;top:50%;transform:translateY(-50%);font:9px ui-monospace,monospace;letter-spacing:.2em;color:#4e7e8c;writing-mode:vertical-rl;z-index:3}.loading{position:absolute;inset:0;display:grid;place-items:center;color:#9bdce8;font:12px ui-monospace;letter-spacing:.2em;z-index:8;background:#02090e}.loading.hide{display:none}@media(max-height:650px){.orbit{width:min(62vw,330px);top:43%}.identity{top:68%}.bottom{bottom:10px;gap:7px}.persona{padding:7px 9px}.hint{display:none}}@media(min-width:700px){.orbit{width:430px;top:46%}.identity{top:75%}.bottom{bottom:26px}.top{left:38px;right:38px;top:30px}}
+</style></head>
+<body><div id="stage"></div><div class="loading" id="loading">INITIALIZING PARTICLE MATRIX…</div>
+<header class="top"><div><div class="eyebrow"><span class="dot"></span>PRILINA · NEURAL LINK</div><div class="brand">Female Hologram</div></div><div class="timer" id="clock">00:00</div></header>
+<div class="hud"><div class="orbit"></div><div class="identity"><div class="name" id="personaName">A U R A</div><div class="state"><span class="dot"></span><span id="stateText">Standing by</span></div><div class="bars" id="bars"></div></div></div>
+<div class="side">PARTICLE BUST / WEBGL RENDER</div>
+<footer class="bottom"><div class="hint">Choose a holographic identity</div><div class="controls" id="personas"><button class="persona active" data-id="0">AURA</button><button class="persona" data-id="1">LYRA</button><button class="persona" data-id="2">NYX</button><button class="persona" data-id="3">MIRA</button><button class="persona" data-id="4">ELARA</button></div><div class="actions"><div><button class="action" id="listen">◖</button><div class="label">Listen</div></div><div><button class="action end" id="speak">✦</button><div class="label">Speak demo</div></div></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=>{
+const stage=document.getElementById('stage'),loading=document.getElementById('loading');if(!window.THREE){loading.textContent='THREE.JS FAILED TO LOAD';return}
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);camera.position.set(0,0,8.7);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x000000,0);stage.appendChild(renderer.domElement);
+const root=new THREE.Group();scene.add(root);
+const palettes=[0x69dcff,0x8eeaff,0x4a9dff,0x8ce9ff,0x66cfff],materials=[];
+const N=18500,positions=new Float32Array(N*3),targets=new Float32Array(N*3),colors=new Float32Array(N*3),sizes=new Float32Array(N);
+const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));geo.setAttribute('color',new THREE.BufferAttribute(colors,3));geo.setAttribute('aSize',new THREE.BufferAttribute(sizes,1));
+const mat=new THREE.PointsMaterial({size:.026,vertexColors:true,transparent:true,opacity:.92,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});
+const cloud=new THREE.Points(geo,mat);root.add(cloud);
+let persona=0,mode='idle',talkUntil=0;const rand=(a,b)=>a+Math.random()*(b-a);
+function put(arr,i,x,y,z){arr[i*3]=x;arr[i*3+1]=y;arr[i*3+2]=z}
+function surfaceEllipsoid(cx,cy,cz,rx,ry,rz){let u=Math.random()*Math.PI*2,v=Math.acos(rand(-1,1));return [cx+rx*Math.sin(v)*Math.cos(u),cy+ry*Math.cos(v),cz+rz*Math.sin(v)*Math.sin(u)]}
+function build(id){
+ const hair=[.94,1.18,.76,1.05,1.28][id],faceW=[.79,.73,.82,.76,.71][id],faceH=[1.18,1.25,1.12,1.2,1.28][id],shift=[0,.06,-.04,.02,-.02][id];
+ for(let i=0;i<N;i++){
+  let x,y,z,r=Math.random(),part=i%100;
+  if(r<.50){ // face and skull surface
+   let p=surfaceEllipsoid(shift,.68,0,faceW,faceH,.58);x=p[0];y=p[1];z=p[2];
+   // narrow lower jaw
+   if(y<.25)x*=.83+Math.random()*.13;
+   // face front particles more concentrated
+   z=Math.abs(z)*.9+.015;
+  }else if(r<.77){ // hair cap and long side locks
+   let side=Math.random()<.5?-1:1,t=Math.random(),a=rand(-Math.PI,Math.PI);
+   if(Math.random()<.48){let p=surfaceEllipsoid(shift,.93,-.03,faceW*1.16,faceH*1.12,.64);x=p[0];y=p[1];z=p[2]-.035}
+   else{x=shift+side*(faceW*.72+rand(-.08,.28));y=.95-t*(1.75*hair);z=rand(-.12,.48)}
+  }else if(r<.92){ // neck and shoulders bust
+   if(Math.random()<.3){let p=surfaceEllipsoid(shift,.02,-.02,.29,.55,.31);x=p[0];y=p[1];z=p[2]}
+   else{let p=surfaceEllipsoid(shift,-.91,.0,1.35,.55,.52);x=p[0];y=p[1];z=p[2]}
+  }else{ // flowing hair wisps
+   let side=Math.random()<.5?-1:1,t=Math.random();x=shift+side*(.48+t*.42+Math.sin(t*7+id)*.09);y=1.7-t*2.9*hair;z=rand(-.12,.55)+Math.sin(t*9)*.12;
+  }
+  // face features are laid over the face surface: brow/eyes/nose/lips as particle accents
+  if(i%19===0){let feature=Math.random();if(feature<.42){x=shift+rand(-.43,.43);y=rand(.48,.66);z=.53+rand(0,.06)}else if(feature<.72){x=shift+rand(-.31,.31);y=rand(.03,.19);z=.55+rand(0,.06)}}
+  put(targets,i,x,y,z);
+ }
+ const c=new THREE.Color(palettes[id]);for(let i=0;i<N;i++){let k=i*3,glow=Math.random();colors[k]=c.r*(.55+glow*.7);colors[k+1]=c.g*(.58+glow*.55);colors[k+2]=c.b*(.72+glow*.45);sizes[i]=rand(.45,1.55)}
+ geo.attributes.color.needsUpdate=true;geo.attributes.aSize.needsUpdate=true;
+ document.getElementById('personaName').textContent=['A U R A','L Y R A','N Y X','M I R A','E L A R A'][id];
+ document.querySelectorAll('.persona').forEach(b=>b.classList.toggle('active',+b.dataset.id===id));
+}
+const start=new Float32Array(N*3);for(let i=0;i<N;i++){put(start,i,rand(-2.3,2.3),rand(-2.5,2.5),rand(-.8,.8));sizes[i]=rand(.5,1.5)}
+geo.attributes.position.needsUpdate=true;build(0);
+let morph=1,clockStart=Date.now();
+function setPersona(id){if(id===persona)return;for(let i=0;i<N;i++)put(start,i,positions[i*3],positions[i*3+1],positions[i*3+2]);persona=id;build(id);morph=0}
+document.querySelectorAll('.persona').forEach(b=>b.addEventListener('click',()=>setPersona(+b.dataset.id)));
+document.getElementById('listen').onclick=()=>{mode=mode==='listening'?'idle':'listening';document.getElementById('stateText').textContent=mode==='listening'?'Listening':'Standing by'};
+document.getElementById('speak').onclick=()=>{mode='speaking';talkUntil=Date.now()+3500;document.getElementById('stateText').textContent='Speaking · demo'};
+const bars=document.getElementById('bars');for(let i=0;i<25;i++){let el=document.createElement('i');el.style.animationDelay=(i*.035)+'s';bars.appendChild(el)}
+const clock=document.getElementById('clock');let last=0;
+function animate(now){requestAnimationFrame(animate);let t=now*.001;if(morph<1)morph=Math.min(1,morph+.025);
+ if(mode==='speaking'&&Date.now()>talkUntil){mode='idle';document.getElementById('stateText').textContent='Standing by'}
+ const p=geo.attributes.position.array;for(let i=0;i<N;i++){let k=i*3,tx=targets[k],ty=targets[k+1],tz=targets[k+2],f=morph;let wave=Math.sin(t*1.5+i*.017)*.009; p[k]=start[k]+(tx-start[k])*f+wave;p[k+1]=start[k+1]+(ty-start[k+1])*f+Math.sin(t*1.2+i*.021)*.009;p[k+2]=start[k+2]+(tz-start[k+2])*f+Math.sin(t*1.7+i*.013)*.025}
+ geo.attributes.position.needsUpdate=true;root.rotation.y=Math.sin(t*.35)*.075;root.rotation.x=Math.sin(t*.27)*.025;root.position.y=Math.sin(t*.8)*.045;
+ const elapsed=Math.floor((Date.now()-clockStart)/1000);if(elapsed!==last){last=elapsed;clock.textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0')}
+ renderer.render(scene,camera)}
+requestAnimationFrame(animate);loading.classList.add('hide');
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)renderer.setAnimationLoop(null);});
+})();
+</script></body></html>
