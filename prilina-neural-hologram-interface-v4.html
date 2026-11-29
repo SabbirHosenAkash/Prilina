@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050b10">
+<title>PRILINA — Neural Hologram Interface V4</title>
+<style>
+:root{--cyan:#56eaff;--green:#48e58b;--red:#ff6a70;--ice:#d9fbff;--bg:#03080c}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080d12;color:#eafaff;font-family:Inter,system-ui,Arial,sans-serif}
+body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#18232b,#080d12 70%)}
+.shell{position:relative;width:min(96vw,1480px);height:min(88vh,850px);min-height:540px;border:1px solid #26323a;border-radius:38px;background:rgba(0,0,0,.88);box-shadow:0 24px 90px #0009,inset 0 0 45px #15222a44;overflow:hidden;display:grid;grid-template-columns: minmax(250px,34%) 1fr;padding:26px 30px}
+.shell:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 74% 42%,#0b384433,transparent 43%),linear-gradient(120deg,transparent 55%,#14333c18)}
+.left{position:relative;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:28px;padding:35px 12px 20px 12px}
+.brand{position:absolute;top:8px;left:12px;font-size:10px;letter-spacing:.34em;color:#7596a2}.brand b{color:#dffbff;font-size:15px;letter-spacing:.12em;display:block;margin-top:8px}
+.module{--accent:var(--cyan);height:82px;max-width:360px;width:100%;position:relative;display:flex;align-items:center;gap:18px;padding:10px 22px 10px 16px;background:linear-gradient(100deg,color-mix(in srgb,var(--accent) 15%,#0a1015),#0a1116cc);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);clip-path:polygon(0 18%,8% 0,100% 0,100% 82%,94% 100%,0 100%);color:#f0fbff;cursor:pointer;transition:.25s}
+.module:after{content:"";position:absolute;right:-1px;top:50%;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px 4px var(--accent);transform:translate(50%,-50%)}
+.module:before{content:"";position:absolute;right:-105px;top:50%;width:105px;height:2px;background:var(--accent);opacity:.75;filter:drop-shadow(0 0 5px var(--accent))}
+.module:nth-of-type(3):before{width:125px;right:-125px}
+.module:hover,.module.active{transform:translateX(5px);filter:brightness(1.3);box-shadow:0 0 24px color-mix(in srgb,var(--accent) 20%,transparent)}
+.module .ico{width:54px;height:54px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,#071017);color:var(--accent);font-size:25px;flex:none}
+.module strong{font-size:clamp(13px,1.4vw,21px);letter-spacing:.13em}
+.module small{display:block;color:#78949e;font-size:9px;letter-spacing:.12em;margin-top:4px}
+.module.memory{--accent:var(--cyan)}.module.skills{--accent:var(--green)}.module.character{--accent:var(--red)}.module.setting{--accent:#a8b8c4}
+.wires{position:absolute;left:calc(100% - 2px);top:50%;width:140px;height:2px;background:var(--accent);opacity:.55;transform:translateY(-50%)}
+.right{position:relative;z-index:1;min-width:0;display:flex;flex-direction:column}
+.toolbar{height:54px;display:flex;align-items:center;justify-content:flex-end;gap:12px;position:relative;z-index:5}
+.modeSwitch{display:flex;padding:4px;background:#0d1319;border:1px solid #27323a;border-radius:12px}
+.modeSwitch button,.gear{border:0;color:#8fa5ad;background:transparent;padding:9px 17px;border-radius:8px;font-weight:700;letter-spacing:.08em;font-size:12px}
+.modeSwitch button.active{background:#242a30;color:#f4fcff;box-shadow:0 2px 12px #0008}.modeSwitch button.active:before{content:"● ";color:var(--cyan)}
+.gear{border:1px solid #1d5962;color:var(--cyan);font-size:20px;padding:5px 12px}
+.visual{position:relative;flex:1;min-height:0;border:1px solid #174451;background:radial-gradient(ellipse at 50% 45%,#0c303b,#07171f 65%,#061016);clip-path:polygon(5% 0,100% 0,100% 93%,94% 100%,0 100%,0 7%);overflow:hidden;box-shadow:inset 0 0 55px #1aafca12}
+.visual:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 44%,transparent 30%,#03101788 100%),linear-gradient(0deg,#061017aa,transparent 24%,transparent 80%,#06101766)}
+#avatar{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scan{position:absolute;inset:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(0deg,transparent 0 4px,#a7f5ff06 5px 6px);mix-blend-mode:screen}
+.status{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:14px;padding:12px 18px;border:1px solid #243b44;border-radius:30px;background:#08141dcc;box-shadow:0 8px 25px #0008;white-space:nowrap;font-size:13px;color:#b8d0d7}
+.status .bars{display:flex;align-items:center;gap:3px;height:18px}.bars i{width:3px;height:6px;background:var(--cyan);border-radius:4px;box-shadow:0 0 7px var(--cyan);animation:eq .65s ease-in-out infinite alternate}.bars i:nth-child(2n){animation-delay:.2s}.bars i:nth-child(3n){animation-delay:.35s}@keyframes eq{to{height:17px}}
+.status button{border:0;background:none;color:#b6d5dd;font-size:17px;padding:0 2px;cursor:pointer}
+.caption{position:absolute;top:20px;left:24px;z-index:3;font:10px ui-monospace,monospace;letter-spacing:.2em;color:#6a9eaa}
+.identity{position:absolute;top:18px;left:50%;transform:translateX(-50%);z-index:3;text-align:center;pointer-events:none}.identity strong{font-size:13px;letter-spacing:.3em;color:#bff8ff;text-shadow:0 0 14px #5ceaff}.identity small{display:block;color:#638994;font-size:9px;letter-spacing:.2em;margin-top:5px}
+.loading{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:#061017;color:#9cefff;font:11px ui-monospace;letter-spacing:.2em}.loading.hide{display:none}
+@media(max-width:760px){body{display:block}.shell{width:100%;height:100dvh;min-height:0;border:0;border-radius:0;padding:12px 12px 14px;grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:10px}.left{order:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:0 0 2px;align-items:end}.brand{display:none}.module{height:62px;padding:5px 3px;gap:3px;justify-content:center;flex-direction:column;text-align:center;clip-path:polygon(8% 0,100% 0,100% 85%,92% 100%,0 100%,0 12%)}.module:before{display:none}.module:after{width:5px;height:5px;right:4px;top:7px;transform:none}.module .ico{width:27px;height:27px;border-radius:8px;font-size:15px}.module strong{font-size:8px;letter-spacing:.07em}.module small{display:none}.right{order:1;min-height:0}.toolbar{height:43px}.modeSwitch button{padding:7px 12px;font-size:10px}.gear{font-size:16px}.visual{min-height:0}.status{bottom:12px;padding:9px 12px;gap:9px;font-size:11px}.caption{top:12px;left:12px;font-size:8px}.identity{top:12px}.identity strong{font-size:10px}.identity small{font-size:7px}}
+@media(max-height:620px) and (max-width:760px){.left{gap:4px}.module{height:53px}.module .ico{width:23px;height:23px}.status{bottom:7px}}
+</style>
+</head>
+<body>
+<div class="shell">
+ <aside class="left">
+  <div class="brand">PRILINA · NEURAL LINK<b>HOLOGRAM CORE</b></div>
+  <button class="module memory active" data-panel="MEMORY"><span class="ico">♧</span><span><strong>MEMORY</strong><small>CONTEXT MATRIX</small></span></button>
+  <button class="module skills" data-panel="SKILLS"><span class="ico">▣</span><span><strong>SKILLS</strong><small>NEURAL CAPABILITIES</small></span></button>
+  <button class="module character" data-panel="CHARACTER"><span class="ico">♧</span><span><strong>CHARACTER</strong><small>HOLOGRAM IDENTITY</small></span></button>
+  <button class="module setting" data-panel="SETTING"><span class="ico">⚙</span><span><strong>SETTING</strong><small>VISUAL PARAMETERS</small></span></button>
+ </aside>
+ <main class="right">
+  <div class="toolbar"><div class="modeSwitch"><button class="active" id="newMode">new</button><button id="classicMode">classic</button></div><button class="gear" id="settings" aria-label="Settings">⚙</button></div>
+  <section class="visual"><canvas id="avatar"></canvas><div class="scan"></div><div class="caption">PARTICLE MATRIX / LIVE RENDER</div><div class="identity"><strong id="who">A U R A</strong><small>FEMALE NEURAL HOLOGRAM</small></div><div class="status"><button id="mic" aria-label="Microphone">♩</button><span class="bars" id="bars"></span><span id="state">PRILINA IS STANDING BY</span><button id="power" aria-label="Power">⏻</button></div><div class="loading" id="loading">INITIALIZING HOLOGRAM MATRIX…</div></section>
+ </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(()=> {
+ const loading=document.getElementById('loading'),canvas=document.getElementById('avatar');
+ if(!window.THREE){loading.textContent='3D ENGINE COULD NOT LOAD';return}
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,0,8.4);
+ const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);
+ const root=new THREE.Group();scene.add(root);
+ const count=15500,positions=new Float32Array(count*3),targets=new Float32Array(count*3),colors=new Float32Array(count*3);
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+ const material=new THREE.PointsMaterial({size:.027,vertexColors:true,transparent:true,opacity:.88,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});
+ root.add(new THREE.Points(geo,material));
+ const names=['A U R A','N Y X','L Y R A','M I R A','E L A R A'],palette=[0x9af5ff,0x72bfff,0x9ce9ff,0x8dffe2,0xb3d9ff];
+ let identity=0,morph=1,speaking=false,listening=false;
+ const rand=(a,b)=>a+Math.random()*(b-a),put=(a,i,x,y,z)=>{a[i*3]=x;a[i*3+1]=y;a[i*3+2]=z};
+ function ellipsoid(cx,cy,cz,rx,ry,rz){let u=Math.random()*Math.PI*2,v=Math.acos(rand(-1,1));return[cx+rx*Math.sin(v)*Math.cos(u),cy+ry*Math.cos(v),cz+rz*Math.sin(v)*Math.sin(u)]}
+ function make(id){
+  const longHair=[1.12,1.28,1.05,1.2,1.34][id],width=[.72,.76,.70,.74,.68][id];
+  for(let i=0;i<count;i++){
+   let x=0,y=0,z=0,r=Math.random();
+   if(r<.29){let p=ellipsoid(0,.92,0,width*.78,.94,.52);x=p[0];y=p[1];z=p[2]}
+   else if(r<.46){ // long luminous hair cap and side curtains
+    let p=ellipsoid(0,1.06,-.09,width*1.13,1.12,.59);x=p[0];y=p[1];z=p[2]-.06;
+   }else if(r<.73){ // flowing locks down past shoulders
+    let side=Math.random()<.5?-1:1,t=Math.random(),s=side*(width*.75+.12*Math.sin(t*8+id));
+    x=s+side*(.11*Math.sin(t*5+id*.7));y=1.75-t*(2.9*longHair);z=.05+Math.sin(t*8+id)*.16+rand(-.09,.09);
+   }else if(r<.92){ // neck and elegant shoulders / upper torso
+    if(Math.random()<.32){let p=ellipsoid(0,-.08,-.02,.25,.53,.27);x=p[0];y=p[1];z=p[2]}
+    else{let p=ellipsoid(0,-1.05,-.08,1.12,.48,.43);x=p[0];y=p[1];z=p[2]}
+   }else{ // wispy hair streams flowing outward
+    let side=Math.random()<.5?-1:1,t=Math.random();
+    x=side*(.48+t*.85)+Math.sin(t*9+id)*.12;
+    y=1.2-t*2.8*longHair+Math.sin(t*7)*.13;z=rand(-.12,.4)+Math.cos(t*8)*.1;
+   }
+   // a delicate luminous face plane, nose and lip contour, not a solid mask
+   if(i%43===0){let a=rand(-1,1),side=Math.random()<.5?-1:1;
+    if(Math.random()<.55){x=side*(.19+a*.12);y=.98+rand(-.035,.035);z=.49}
+    else{x=a*.12;y=.49+rand(-.025,.025);z=.51}
+   }
+   put(targets,i,x,y,z);
+   const c=new THREE.Color(palette[id]),spark=rand(.45,1.2)*(i%43===0?1.5:1),k=i*3;
+   colors[k]=c.r*spark;colors[k+1]=c.g*spark;colors[k+2]=c.b*spark;
+  }
+  geo.attributes.color.needsUpdate=true;document.getElementById('who').textContent=names[id];
+ }
+ let previous=new Float32Array(count*3);make(0);positions.set(targets);previous.set(targets);geo.attributes.position.needsUpdate=true;
+ function select(id){if(id===identity)return;previous.set(positions);identity=id;make(id);morph=0}
+ function resize(){let w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();let mobile=w<600;camera.position.z=mobile?8.9:8.2;root.scale.setScalar(mobile?.88:1)}
+ addEventListener('resize',resize);resize();
+ const bars=document.getElementById('bars');for(let i=0;i<9;i++){let e=document.createElement('i');e.style.animationDelay=(i*.06)+'s';bars.appendChild(e)}
+ document.querySelectorAll('.module').forEach((b,i)=>b.addEventListener('click',()=>{document.querySelectorAll('.module').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(i===2)select((identity+1)%5);document.getElementById('state').textContent=b.dataset.panel+' MATRIX SELECTED'}));
+ document.getElementById('newMode').onclick=()=>{document.getElementById('newMode').classList.add('active');document.getElementById('classicMode').classList.remove('active');select((identity+1)%5)};
+ document.getElementById('classicMode').onclick=()=>{document.getElementById('classicMode').classList.add('active');document.getElementById('newMode').classList.remove('active');document.getElementById('state').textContent='CLASSIC HOLOGRAM MODE'};
+ document.getElementById('settings').onclick=()=>document.getElementById('state').textContent='VISUAL SETTINGS · CYAN PARTICLE MODE';
+ document.getElementById('mic').onclick=()=>{listening=!listening;speaking=false;document.getElementById('state').textContent=listening?'LISTENING FOR YOUR VOICE':'PRILINA IS STANDING BY'};
+ document.getElementById('power').onclick=()=>{speaking=false;listening=false;document.getElementById('state').textContent='HOLOGRAM LINK STANDBY'};
+ let start=performance.now();
+ function frame(now){requestAnimationFrame(frame);let t=now*.001;if(morph<1)morph=Math.min(1,morph+.022);
+  const p=geo.attributes.position.array;
+  for(let i=0;i<count;i++){let k=i*3,f=morph,drift=Math.sin(t*1.15+i*.013)*.012,breath=Math.sin(t*1.25)*.025;p[k]=previous[k]+(targets[k]-previous[k])*f+drift;p[k+1]=previous[k+1]+(targets[k+1]-previous[k+1])*f+breath+Math.sin(t+i*.02)*.008;p[k+2]=previous[k+2]+(targets[k+2]-previous[k+2])*f+Math.sin(t*1.4+i*.018)*.022}
+  geo.attributes.position.needsUpdate=true;root.rotation.y=Math.sin(t*.22)*.045;root.rotation.z=Math.sin(t*.3)*.012;renderer.render(scene,camera)
+ }
+ requestAnimationFrame(frame);loading.classList.add('hide');
+})();
+</script>
+</body></html>
