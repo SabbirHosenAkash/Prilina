@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050b10">
+<title>PRILINA — Male Neural Hologram Studio</title>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<style>
+:root{--cyan:#65eaff;--accent:#65eaff;--bg:#03080d}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03080d;color:#e9fbff;font-family:Inter,system-ui,Arial,sans-serif}
+body{background:radial-gradient(ellipse at 50% 42%,#142630 0,#071117 48%,#020609 100%)}
+.studio{position:relative;width:100%;height:100%;min-height:520px;overflow:hidden}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.top{position:absolute;top:18px;left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;z-index:3;pointer-events:none}
+.brand{font-size:12px;letter-spacing:.24em;font-weight:800;color:#dffaff}.brand small{display:block;margin-top:5px;font-size:9px;letter-spacing:.18em;color:#71a8b5;font-weight:500}
+.status{border:1px solid #4bdff044;border-radius:99px;padding:8px 12px;color:#91f4ff;background:#06151dcc;font-size:9px;letter-spacing:.16em}
+.stage{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:min(88vw,520px);height:min(74vh,680px);pointer-events:none}
+.hud{position:absolute;left:50%;top:17%;transform:translateX(-50%);font-size:9px;letter-spacing:.2em;color:#7cddea;text-align:center;text-shadow:0 0 15px #00cfff88;white-space:nowrap}
+.nameplate{position:absolute;bottom:16%;left:50%;transform:translateX(-50%);text-align:center;min-width:230px;text-shadow:0 0 18px #00cfff66}
+.nameplate strong{display:block;font-size:clamp(19px,4vw,27px);letter-spacing:.13em;font-weight:600}
+.nameplate span{display:block;margin-top:7px;font-size:9px;letter-spacing:.25em;color:#8bd9e6}
+.controls{position:absolute;left:0;right:0;bottom:18px;z-index:4;display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 12px}
+.choices{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;max-width:100%}
+.choice{border:1px solid #4bcfe044;background:#07141dcc;color:#a9cbd2;border-radius:14px;padding:10px 13px;min-width:88px;font-size:10px;letter-spacing:.08em;cursor:pointer;backdrop-filter:blur(12px);transition:.2s}
+.choice b{display:block;color:#e7fbff;font-size:11px;margin-bottom:4px;font-weight:600}
+.choice.active{border-color:var(--accent);background:#0b2732e8;box-shadow:0 0 22px color-mix(in srgb,var(--accent),transparent 75%);color:white}
+.actions{display:flex;gap:8px;justify-content:center}
+.action{border:1px solid #4bd5e855;background:#071820dd;color:#c8f7ff;border-radius:99px;padding:9px 15px;font-size:9px;letter-spacing:.13em;cursor:pointer}
+.action.primary{background:#0b3b48;border-color:var(--accent);color:white}
+.hint{font-size:9px;color:#65909a;letter-spacing:.1em;text-align:center}
+.loading{position:absolute;inset:0;display:grid;place-items:center;background:#03080d;z-index:8;color:#9befff;font-size:11px;letter-spacing:.22em;transition:opacity .5s}
+.loading.off{opacity:0;pointer-events:none}
+@media(max-width:600px){.top{top:14px;left:14px;right:14px}.stage{top:44%;height:68vh;width:100vw}.controls{bottom:12px;gap:9px}.choice{min-width:64px;padding:9px 8px;font-size:9px}.choice b{font-size:10px}.nameplate{bottom:14%}.hud{top:13%}}
+</style>
+</head>
+<body>
+<div class="studio">
+ <canvas id="scene"></canvas>
+ <div class="top"><div class="brand">PRILINA <small>MALE NEURAL HOLOGRAM STUDIO · V1</small></div><div class="status">● NEURAL SYSTEM ONLINE</div></div>
+ <div class="stage"><div class="hud" id="hud">NEURAL PARTICLE MATRIX · ACTIVE</div><div class="nameplate"><strong id="name">AARON</strong><span id="role">THE CALM STRATEGIST</span></div></div>
+ <div class="controls">
+  <div class="choices" id="choices">
+   <button class="choice active" data-id="0"><b>01 · AARON</b>Calm</button>
+   <button class="choice" data-id="1"><b>02 · KAI</b>Modern</button>
+   <button class="choice" data-id="2"><b>03 · NOAH</b>Classic</button>
+   <button class="choice" data-id="3"><b>04 · RAYAN</b>Warm</button>
+   <button class="choice" data-id="4"><b>05 · ZEKE</b>Futurist</button>
+  </div>
+  <div class="actions"><button class="action primary" id="speak">▶ SPEAK ANIMATION</button><button class="action" id="idle">◌ IDLE MODE</button></div>
+  <div class="hint">SELECT A CHARACTER · TAP SPEAK TO PREVIEW FACIAL MOTION</div>
+ </div>
+ <div class="loading" id="loading">INITIALIZING MALE HOLOGRAM MATRIX…</div>
+</div>
+<script>
+(()=> {
+'use strict';
+const canvas=document.getElementById('scene'),loading=document.getElementById('loading');
+if(!window.THREE){loading.textContent='3D ENGINE UNAVAILABLE · CHECK INTERNET';return;}
+const THREE=window.THREE;
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);
+renderer.setClearColor(0x000000,0);
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x06121a,.055);
+const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);camera.position.set(0,.15,8.8);
+scene.add(new THREE.AmbientLight(0x8adfff,1.25));
+const key=new THREE.PointLight(0x45dfff,3.5,18);key.position.set(-3,3,5);scene.add(key);
+const rim=new THREE.PointLight(0x398aff,3,16);rim.position.set(3,1,-2);scene.add(rim);
+const root=new THREE.Group();scene.add(root);
+const floor=new THREE.GridHelper(12,42,0x174b5b,0x10303b);floor.position.y=-2.55;floor.material.transparent=true;floor.material.opacity=.25;scene.add(floor);
+const ringMat=new THREE.MeshBasicMaterial({color:0x39dff7,transparent:true,opacity:.35,wireframe:true});
+const ring=new THREE.Mesh(new THREE.TorusGeometry(1.8,.008,4,120),ringMat);ring.position.y=-1.95;ring.rotation.x=Math.PI/2;scene.add(ring);
+const specs=[
+ {name:'AARON',role:'THE CALM STRATEGIST',color:0x62eaff,skin:0xb98268,hair:0x18232c,style:0,beard:1},
+ {name:'KAI',role:'THE MODERN CREATOR',color:0x8b9dff,skin:0xd19a79,hair:0x10151e,style:1,beard:0},
+ {name:'NOAH',role:'THE CLASSIC THINKER',color:0x67ffc8,skin:0x9b684e,hair:0x17120f,style:2,beard:2},
+ {name:'RAYAN',role:'THE WARM COMPANION',color:0xffbd78,skin:0xc98d69,hair:0x211813,style:3,beard:1},
+ {name:'ZEKE',role:'THE FUTURE GUIDE',color:0xe18bff,skin:0x9c725e,hair:0x20212a,style:4,beard:0}
+];
+let active=0,avatar=null,speaking=false,speakUntil=0;
+const mat=(color,emissive=color)=>new THREE.MeshStandardMaterial({color,emissive,emissiveIntensity:.12,metalness:.25,roughness:.48});
+function makeAvatar(s){
+ const g=new THREE.Group();g.position.y=-.05;root.add(g);
+ const skin=mat(s.skin,s.color),dark=mat(s.hair,s.color),glow=new THREE.MeshBasicMaterial({color:s.color}),white=mat(0xd8f8ff),iris=new THREE.MeshBasicMaterial({color:s.color}),lip=mat(0x633d42,s.color);
+ function ell(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o;}
+ // Shoulder and upper torso silhouette
+ ell(g,0,-1.48,-.12,1.18,.72,.48,skin);
+ ell(g,0,-1.05,-.1,.38,.55,.34,skin);
+ // Neck
+ ell(g,0,-.72,0,.34,.58,.32,skin);
+ // Head, jaw and cheek structure
+ const head=ell(g,0,.22,0,.68,.91,.53,skin);head.scale.y=1;
+ ell(g,0,-.28,.18,.53,.43,.42,skin);
+ // ears
+ for(const side of [-1,1]){ell(g,side*.67,.14,0,.13,.22,.12,skin);ell(g,side*.70,.14,.095,.045,.11,.025,lip);}
+ // Hair cap and hairstyle variations
+ ell(g,0,.91,-.035,.69,.28,.55,dark);
+ if(s.style===0){ell(g,-.28,1.01,.15,.34,.22,.35,dark);ell(g,.18,1.07,-.02,.4,.22,.34,dark);ell(g,.34,.88,.18,.28,.22,.26,dark);}
+ if(s.style===1){ell(g,0,1.14,-.05,.62,.24,.5,dark);ell(g,-.45,.86,.18,.2,.3,.25,dark);ell(g,.45,.86,.18,.2,.3,.25,dark);}
+ if(s.style===2){ell(g,0,1.02,-.12,.7,.19,.52,dark);ell(g,0,.96,.32,.47,.13,.22,dark);}
+ if(s.style===3){ell(g,0,1.02,-.02,.66,.23,.52,dark);ell(g,-.38,.87,.17,.23,.24,.25,dark);ell(g,.38,.88,.17,.23,.24,.25,dark);}
+ if(s.style===4){ell(g,0,1.16,-.02,.58,.28,.48,dark);for(let i=0;i<5;i++){const x=(i-2)*.19;ell(g,x,1.22,.18,.1,.25,.12,dark);}}
+ // Front fringe
+ ell(g,-.23,.84,.40,.27,.16,.13,dark);ell(g,.12,.91,.43,.32,.15,.12,dark);
+ // eyes, brows, nose, lips; front face is +Z
+ const eyes=[];
+ for(const side of [-1,1]){
+  ell(g,side*.265,.34,.465,.19,.115,.055,white);
+  const eye=ell(g,side*.265,.34,.515,.071,.075,.027,iris);eyes.push(eye);
+  ell(g,side*.265,.34,.54,.033,.05,.018,new THREE.MeshBasicMaterial({color:0x07121b}));
+  const brow=ell(g,side*.27,.52,.47,.21,.055,.055,dark);brow.rotation.z=side*-.07;
+ }
+ // Nose bridge/tip and nostrils
+ ell(g,0,.12,.52,.105,.25,.11,skin);ell(g,0,.005,.60,.14,.085,.09,skin);
+ for(const side of [-1,1])ell(g,side*.09,-.015,.65,.045,.027,.025,lip);
+ // Mouth group supports speaking motion
+ const mouth=new THREE.Group();mouth.position.set(0,-.17,.535);g.add(mouth);
+ const upper=ell(mouth,0,.025,0,.19,.035,.035,lip);
+ const lower=ell(mouth,0,-.035,.005,.16,.025,.03,lip);
+ const cavity=ell(mouth,0,-.006,-.012,.135,.008,.014,new THREE.MeshBasicMaterial({color:0x160b10}));
+ // Optional beard / moustache
+ if(s.beard){ell(g,0,-.43,.34,.43,.18,.20,dark);ell(g,0,-.22,.48,.20,.055,.07,dark);for(const side of [-1,1])ell(g,side*.25,-.27,.43,.17,.12,.12,dark);}
+ // Hologram wire contours and particle halo
+ const wire=new THREE.Mesh(new THREE.SphereGeometry(.73,24,18),new THREE.MeshBasicMaterial({color:s.color,wireframe:true,transparent:true,opacity:.075}));wire.position.y=.22;g.add(wire);
+ const count=2300,arr=new Float32Array(count*3),colors=new Float32Array(count*3);
+ for(let i=0;i<count;i++){const y=-1.95+Math.random()*3.25;const width=(y<-.7?1.15:Math.max(.22,.68*Math.sqrt(Math.max(.05,1-Math.pow((y-.2)/1.25,2)))));arr[i*3]=(Math.random()*2-1)*width;arr[i*3+1]=y;arr[i*3+2]=(Math.random()-.5)*.9;const c=new THREE.Color(s.color);colors[i*3]=c.r;colors[i*3+1]=c.g;colors[i*3+2]=c.b;}
+ const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(arr,3));pg.setAttribute('color',new THREE.BufferAttribute(colors,3));
+ const points=new THREE.Points(pg,new THREE.PointsMaterial({size:.012,vertexColors:true,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false}));g.add(points);
+ // Shoulder outline arcs
+ for(const side of [-1,1]){const arc=new THREE.Mesh(new THREE.TorusGeometry(.62,.009,5,70,Math.PI),glow);arc.position.set(side*.47,-1.33,-.12);arc.rotation.z=side===1?Math.PI:0;g.add(arc);}
+ return {group:g,mouth,upper,lower,cavity,eyes,wire,points};
+}
+function select(i){active=i;const s=specs[i];if(avatar){root.remove(avatar.group);avatar.group.traverse(o=>{if(o.geometry)o.geometry.dispose();});}avatar=makeAvatar(s);document.documentElement.style.setProperty('--accent','#'+s.color.toString(16).padStart(6,'0'));document.getElementById('name').textContent=s.name;document.getElementById('role').textContent=s.role;document.querySelectorAll('.choice').forEach((b,n)=>b.classList.toggle('active',n===i));}
+document.getElementById('choices').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)select(Number(b.dataset.id));});
+function setSpeaking(v){speaking=!!v;if(speaking)speakUntil=performance.now()+7000;document.getElementById('speak').textContent=speaking?'Ⅱ SPEAKING PREVIEW':'▶ SPEAK ANIMATION';}
+document.getElementById('speak').onclick=()=>setSpeaking(!speaking);
+document.getElementById('idle').onclick=()=>setSpeaking(false);
+window.PrilinaMaleHologram={
+ select:(i)=>{if(Number.isInteger(i)&&i>=0&&i<specs.length)select(i);},
+ setSpeaking,
+ setViseme:(v)=>{if(avatar){const a=Math.max(0,Math.min(1,Number(v)||0));avatar.mouth.scale.y=1+a*4;avatar.cavity.scale.y=.01+a*.09;}},
+ getCharacters:()=>specs.map((s,i)=>({id:i,name:s.name,role:s.role})),
+};
+function resize(){camera.aspect=innerWidth/innerHeight;camera.position.z=innerWidth<600?9.8:8.8;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
+addEventListener('resize',resize);
+let start=performance.now();
+function frame(now){requestAnimationFrame(frame);const t=(now-start)/1000;if(!avatar)return;
+ root.rotation.y=Math.sin(t*.35)*.13;root.rotation.x=Math.sin(t*.24)*.025;
+ avatar.group.position.y=-.05+Math.sin(t*1.25)*.035;
+ avatar.wire.rotation.y=t*.16;avatar.points.rotation.y=-t*.045;
+ avatar.eyes.forEach((eye,i)=>{eye.position.y=.34+Math.sin(t*1.7+i*.3)*.006;});
+ const talking=speaking&&now<speakUntil; if(speaking&&now>=speakUntil)setSpeaking(false);
+ const pulse=talking?(Math.sin(t*13)*.5+.5):0;
+ avatar.mouth.scale.y=1+pulse*3.5;avatar.cavity.scale.y=.01+pulse*.075;
+ avatar.upper.position.y=.025+pulse*.012;avatar.lower.position.y=-.035-pulse*.018;
+ renderer.render(scene,camera);
+}
+select(0);resize();requestAnimationFrame(frame);setTimeout(()=>loading.classList.add('off'),450);
+})();
+</script>
+</body>
+</html>
