@@ -37,7 +37,7 @@ body{background:radial-gradient(ellipse at 50% 42%,#142630 0,#071117 48%,#020609
 <body>
 <div class="studio">
  <canvas id="scene"></canvas>
- <div class="top"><div class="brand">PRILINA <small>MALE NEURAL HOLOGRAM STUDIO · V1</small></div><div class="status">● NEURAL SYSTEM ONLINE</div></div>
+ <div class="top"><div class="brand">PRILINA <small>MALE NEURAL HOLOGRAM STUDIO · V2</small></div><div class="status">● NEURAL SYSTEM ONLINE</div></div>
  <div class="stage"><div class="hud" id="hud">NEURAL PARTICLE MATRIX · ACTIVE</div><div class="nameplate"><strong id="name">AARON</strong><span id="role">THE CALM STRATEGIST</span></div></div>
  <div class="controls">
   <div class="choices" id="choices">
@@ -62,7 +62,7 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);
 renderer.setClearColor(0x000000,0);
 const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x06121a,.055);
-const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);camera.position.set(0,.15,8.8);
+const camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);camera.position.set(0,.05,7.6);
 scene.add(new THREE.AmbientLight(0x8adfff,1.25));
 const key=new THREE.PointLight(0x45dfff,3.5,18);key.position.set(-3,3,5);scene.add(key);
 const rim=new THREE.PointLight(0x398aff,3,16);rim.position.set(3,1,-2);scene.add(rim);
@@ -80,55 +80,100 @@ const specs=[
 let active=0,avatar=null,speaking=false,speakUntil=0;
 const mat=(color,emissive=color)=>new THREE.MeshStandardMaterial({color,emissive,emissiveIntensity:.12,metalness:.25,roughness:.48});
 function makeAvatar(s){
- const g=new THREE.Group();g.position.y=-.05;root.add(g);
- const skin=mat(s.skin,s.color),dark=mat(s.hair,s.color),glow=new THREE.MeshBasicMaterial({color:s.color}),white=mat(0xd8f8ff),iris=new THREE.MeshBasicMaterial({color:s.color}),lip=mat(0x633d42,s.color);
- function ell(parent,x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);parent.add(o);return o;}
- // Shoulder and upper torso silhouette
- ell(g,0,-1.48,-.12,1.18,.72,.48,skin);
- ell(g,0,-1.05,-.1,.38,.55,.34,skin);
- // Neck
- ell(g,0,-.72,0,.34,.58,.32,skin);
- // Head, jaw and cheek structure
- const head=ell(g,0,.22,0,.68,.91,.53,skin);head.scale.y=1;
- ell(g,0,-.28,.18,.53,.43,.42,skin);
- // ears
- for(const side of [-1,1]){ell(g,side*.67,.14,0,.13,.22,.12,skin);ell(g,side*.70,.14,.095,.045,.11,.025,lip);}
- // Hair cap and hairstyle variations
- ell(g,0,.91,-.035,.69,.28,.55,dark);
- if(s.style===0){ell(g,-.28,1.01,.15,.34,.22,.35,dark);ell(g,.18,1.07,-.02,.4,.22,.34,dark);ell(g,.34,.88,.18,.28,.22,.26,dark);}
- if(s.style===1){ell(g,0,1.14,-.05,.62,.24,.5,dark);ell(g,-.45,.86,.18,.2,.3,.25,dark);ell(g,.45,.86,.18,.2,.3,.25,dark);}
- if(s.style===2){ell(g,0,1.02,-.12,.7,.19,.52,dark);ell(g,0,.96,.32,.47,.13,.22,dark);}
- if(s.style===3){ell(g,0,1.02,-.02,.66,.23,.52,dark);ell(g,-.38,.87,.17,.23,.24,.25,dark);ell(g,.38,.88,.17,.23,.24,.25,dark);}
- if(s.style===4){ell(g,0,1.16,-.02,.58,.28,.48,dark);for(let i=0;i<5;i++){const x=(i-2)*.19;ell(g,x,1.22,.18,.1,.25,.12,dark);}}
- // Front fringe
- ell(g,-.23,.84,.40,.27,.16,.13,dark);ell(g,.12,.91,.43,.32,.15,.12,dark);
- // eyes, brows, nose, lips; front face is +Z
- const eyes=[];
- for(const side of [-1,1]){
-  ell(g,side*.265,.34,.465,.19,.115,.055,white);
-  const eye=ell(g,side*.265,.34,.515,.071,.075,.027,iris);eyes.push(eye);
-  ell(g,side*.265,.34,.54,.033,.05,.018,new THREE.MeshBasicMaterial({color:0x07121b}));
-  const brow=ell(g,side*.27,.52,.47,.21,.055,.055,dark);brow.rotation.z=side*-.07;
+ // A true point-cloud hologram: no opaque sphere head or toy-like stacked ellipsoids.
+ const g=new THREE.Group();g.position.y=-.02;root.add(g);
+ const cyan=new THREE.Color(s.color),skinTone=new THREE.Color(s.skin),hairTone=new THREE.Color(s.hair);
+ const particleMat=new THREE.PointsMaterial({size:.018,color:s.color,transparent:true,opacity:.92,blending:THREE.AdditiveBlending,depthWrite:false,sizeAttenuation:true});
+ const fineMat=new THREE.PointsMaterial({size:.010,color:0xb9f7ff,transparent:true,opacity:.62,blending:THREE.AdditiveBlending,depthWrite:false});
+ function cloud(points,material=particleMat){const a=new Float32Array(points.length*3);points.forEach((p,i)=>{a[i*3]=p[0];a[i*3+1]=p[1];a[i*3+2]=p[2];});const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(a,3));const obj=new THREE.Points(geo,material);g.add(obj);return obj;}
+ function line(points,material=fineMat){return cloud(points,material);}
+ function curve(fn,n=100,jitter=.006){const p=[];for(let i=0;i<n;i++){const t=i/(n-1),v=fn(t);p.push([v[0]+(Math.random()-.5)*jitter,v[1]+(Math.random()-.5)*jitter,v[2]+(Math.random()-.5)*jitter]);}return p;}
+ // Male head surface: broad temples, defined cheekbones, tapered jaw and chin.
+ const face=[];
+ for(let i=0;i<11200;i++){
+  const y=-.58+Math.random()*2.02;
+  const u=Math.random()*Math.PI*2;
+  const yn=(y-.35)/1.02;
+  let w=.69*Math.sqrt(Math.max(.015,1-yn*yn));
+  if(y<-.08)w*=.76+.24*Math.max(0,(y+.58)/.5);
+  if(y>.85)w*=.92;
+  const x=Math.cos(u)*w;
+  const z=Math.sin(u)*(.48*Math.sqrt(Math.max(.02,1-yn*yn)));
+  // Sculpt the front plane around orbital sockets, cheekbones and chin.
+  let zz=z;
+  if(Math.sin(u)>.35){
+   const front=Math.sin(u);
+   const eyeIndent=Math.exp(-Math.pow((Math.abs(x)-.265)/.16,2)-Math.pow((y-.34)/.11,2));
+   const cheek=Math.exp(-Math.pow((Math.abs(x)-.39)/.17,2)-Math.pow((y-.02)/.2,2));
+   zz+=front*(-.045*eyeIndent+.035*cheek);
+  }
+  face.push([x,y,zz]);
  }
- // Nose bridge/tip and nostrils
- ell(g,0,.12,.52,.105,.25,.11,skin);ell(g,0,.005,.60,.14,.085,.09,skin);
- for(const side of [-1,1])ell(g,side*.09,-.015,.65,.045,.027,.025,lip);
- // Mouth group supports speaking motion
- const mouth=new THREE.Group();mouth.position.set(0,-.17,.535);g.add(mouth);
- const upper=ell(mouth,0,.025,0,.19,.035,.035,lip);
- const lower=ell(mouth,0,-.035,.005,.16,.025,.03,lip);
- const cavity=ell(mouth,0,-.006,-.012,.135,.008,.014,new THREE.MeshBasicMaterial({color:0x160b10}));
- // Optional beard / moustache
- if(s.beard){ell(g,0,-.43,.34,.43,.18,.20,dark);ell(g,0,-.22,.48,.20,.055,.07,dark);for(const side of [-1,1])ell(g,side*.25,-.27,.43,.17,.12,.12,dark);}
- // Hologram wire contours and particle halo
- const wire=new THREE.Mesh(new THREE.SphereGeometry(.73,24,18),new THREE.MeshBasicMaterial({color:s.color,wireframe:true,transparent:true,opacity:.075}));wire.position.y=.22;g.add(wire);
- const count=2300,arr=new Float32Array(count*3),colors=new Float32Array(count*3);
- for(let i=0;i<count;i++){const y=-1.95+Math.random()*3.25;const width=(y<-.7?1.15:Math.max(.22,.68*Math.sqrt(Math.max(.05,1-Math.pow((y-.2)/1.25,2)))));arr[i*3]=(Math.random()*2-1)*width;arr[i*3+1]=y;arr[i*3+2]=(Math.random()-.5)*.9;const c=new THREE.Color(s.color);colors[i*3]=c.r;colors[i*3+1]=c.g;colors[i*3+2]=c.b;}
- const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(arr,3));pg.setAttribute('color',new THREE.BufferAttribute(colors,3));
- const points=new THREE.Points(pg,new THREE.PointsMaterial({size:.012,vertexColors:true,transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false}));g.add(points);
- // Shoulder outline arcs
- for(const side of [-1,1]){const arc=new THREE.Mesh(new THREE.TorusGeometry(.62,.009,5,70,Math.PI),glow);arc.position.set(side*.47,-1.33,-.12);arc.rotation.z=side===1?Math.PI:0;g.add(arc);}
- return {group:g,mouth,upper,lower,cavity,eyes,wire,points};
+ const faceCloud=cloud(face,new THREE.PointsMaterial({size:.014,color:s.skin,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));
+ // Fine facial scan lines on the facial surface outline.
+ for(const side of [-1,1]){
+  line(curve(t=>{const y=.77-t*1.28;const yn=(y-.35)/1.02;const w=.69*Math.sqrt(Math.max(.01,1-yn*yn));return [side*w*.99,y,.34*Math.sqrt(Math.max(.01,1-yn*yn))+.07];},140,.004));
+  // Eye socket contours, eyelids, iris rings and brows.
+  const cx=side*.265;
+  line(curve(t=>[cx+(.19*Math.cos(t*2*Math.PI)),.34+.105*Math.sin(t*2*Math.PI),.445],100,.003));
+  line(curve(t=>[cx+(.155*Math.cos(t*2*Math.PI)),.34+.072*Math.sin(t*2*Math.PI),.475],90,.003));
+  const iris=[];for(let j=0;j<150;j++){const a=j/150*Math.PI*2;iris.push([cx+.055*Math.cos(a),.34+.058*Math.sin(a),.493]);}
+  line(iris,particleMat);
+  const brow=curve(t=>[cx+side*(t-.5)*.43,.52+.065*Math.sin(t*Math.PI)-side*(t-.5)*.05,.455],75,.006);line(brow,particleMat);
+  // cheekbone highlight arc
+  line(curve(t=>[side*(.19+t*.36),.12-.16*Math.sin(t*Math.PI),.405+.035*Math.sin(t*Math.PI)],75,.008));
+ }
+ // Nose bridge, tip, nostrils as fine luminous point geometry.
+ line(curve(t=>[0,.31-t*.39,.48+.12*Math.sin(t*Math.PI)],100,.004),particleMat);
+ line(curve(t=>[-.105+t*.21,-.055-.035*Math.sin(t*Math.PI),.58+.025*Math.sin(t*Math.PI)],55,.004));
+ // Defined upper/lower lip curves, separated for speech animation.
+ const mouth=new THREE.Group();mouth.position.set(0,-.205,.515);g.add(mouth);
+ const lipClouds=[];
+ function mouthLine(fn,n){const p=curve(fn,n,.002),a=new Float32Array(p.length*3);p.forEach((v,i)=>{a[i*3]=v[0];a[i*3+1]=v[1];a[i*3+2]=v[2];});const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(a,3));const o=new THREE.Points(geo,new THREE.PointsMaterial({size:.022,color:s.color,transparent:true,opacity:.98,blending:THREE.AdditiveBlending,depthWrite:false}));mouth.add(o);lipClouds.push(o);return o;}
+ mouthLine(t=>[-.17+t*.34,.018+.035*Math.sin(t*Math.PI),.018],90);
+ mouthLine(t=>[-.17+t*.34,-.018-.035*Math.sin(t*Math.PI),.02],90);
+ const cavityPts=[];for(let i=0;i<70;i++){const t=i/69;cavityPts.push([-.12+t*.24,-.005,.012]);}
+ const cavity=cloud(cavityPts,new THREE.PointsMaterial({size:.014,color:0xff7899,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));
+ // Jawline beard particles (style-specific) and moustache.
+ if(s.beard){
+  const beard=[];for(let i=0;i<1800;i++){const y=-.53+Math.random()*.37;const yn=(y-.35)/1.02;const w=.69*Math.sqrt(Math.max(.02,1-yn*yn))*.78;const x=(Math.random()*2-1)*w;const z=.42*Math.sqrt(Math.max(.02,1-yn*yn))+.025;if(Math.abs(x)<w)beard.push([x,y,z]);}
+  cloud(beard,new THREE.PointsMaterial({size:.012,color:s.hair,transparent:true,opacity:.68,blending:THREE.AdditiveBlending,depthWrite:false}));
+  line(curve(t=>[-.17+t*.34,-.18-.025*Math.sin(t*Math.PI),.49],70,.004),particleMat);
+ }
+ // Distinct hair silhouette made from a scalp point field and flowing directional strands.
+ const hair=[];
+ for(let i=0;i<3800;i++){const a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random());const x=.70*r*Math.cos(a),z=.52*r*Math.sin(a);const y=.91+.23*Math.sqrt(Math.max(0,1-r*r));hair.push([x,y,z-.015]);}
+ cloud(hair,new THREE.PointsMaterial({size:.016,color:s.hair,transparent:true,opacity:.92,blending:THREE.AdditiveBlending,depthWrite:false}));
+ const hairStrands=[];
+ for(let k=0;k<34;k++){
+  const sx=-.64+(k/33)*1.28;
+  const peak=1.28-.18*Math.abs(sx);
+  const bend=(s.style===1?.12:s.style===4?-.10:.035)*Math.sin(k*.7);
+  hairStrands.push(...curve(t=>[sx*(1-t*.2)+bend*Math.sin(t*Math.PI),.83+peak*t*.32-.12*t*t,.42-.12*t+.015*Math.sin(t*8+k)],42,.009));
+ }
+ line(hairStrands,particleMat);
+ // Hairstyle side locks / temple fade lines.
+ for(const side of [-1,1]){
+  for(let k=0;k<7;k++)line(curve(t=>[side*(.57+k*.012),.88-t*(.55+(s.style===2?.08:0)),.12+t*.17],38,.008),particleMat);
+ }
+ // Neck and broad shoulders as sampled point surfaces, forming a bust rather than a floating face.
+ const body=[];
+ for(let i=0;i<6200;i++){
+  const y=-2.12+Math.random()*.82;
+  const u=Math.random()*Math.PI*2;
+  const width=.34+(.95*Math.max(0,1-Math.pow((y+1.45)/.68,2)));
+  body.push([Math.cos(u)*width,y,Math.sin(u)*(.34+.16*Math.max(0,1-Math.abs(y+1.5)))]);
+ }
+ cloud(body,new THREE.PointsMaterial({size:.014,color:s.color,transparent:true,opacity:.62,blending:THREE.AdditiveBlending,depthWrite:false}));
+ const neck=[];for(let i=0;i<1500;i++){const y=-1.48+Math.random()*.72,a=Math.random()*Math.PI*2;neck.push([Math.cos(a)*(.29+Math.random()*.04),y,Math.sin(a)*.27]);}cloud(neck,particleMat);
+ // Shoulder and collarbone contour lines.
+ for(const side of [-1,1]){
+  line(curve(t=>[side*(.12+t*1.02),-1.52-.42*Math.sin(t*Math.PI*.82),.29-.12*t],110,.008),particleMat);
+ }
+ // Floating orbital scan rings and tiny data particles.
+ const halo=new THREE.Group();g.add(halo);
+ for(let j=0;j<3;j++){const ring=new THREE.Points(new THREE.TorusGeometry(.82+j*.09,.004,3,140),new THREE.PointsMaterial({color:s.color,size:.012,transparent:true,opacity:.25,blending:THREE.AdditiveBlending,depthWrite:false}));ring.position.y=.28;ring.rotation.x=Math.PI/2+(j-1)*.16;halo.add(ring);}
+ return {group:g,mouth,cavity,lipClouds,halo,faceCloud};
 }
 function select(i){active=i;const s=specs[i];if(avatar){root.remove(avatar.group);avatar.group.traverse(o=>{if(o.geometry)o.geometry.dispose();});}avatar=makeAvatar(s);document.documentElement.style.setProperty('--accent','#'+s.color.toString(16).padStart(6,'0'));document.getElementById('name').textContent=s.name;document.getElementById('role').textContent=s.role;document.querySelectorAll('.choice').forEach((b,n)=>b.classList.toggle('active',n===i));}
 document.getElementById('choices').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)select(Number(b.dataset.id));});
@@ -138,10 +183,10 @@ document.getElementById('idle').onclick=()=>setSpeaking(false);
 window.PrilinaMaleHologram={
  select:(i)=>{if(Number.isInteger(i)&&i>=0&&i<specs.length)select(i);},
  setSpeaking,
- setViseme:(v)=>{if(avatar){const a=Math.max(0,Math.min(1,Number(v)||0));avatar.mouth.scale.y=1+a*4;avatar.cavity.scale.y=.01+a*.09;}},
+ setViseme:(v)=>{if(avatar){const a=Math.max(0,Math.min(1,Number(v)||0));avatar.mouth.scale.y=1+a*2.5;avatar.mouth.scale.x=1+a*.2;avatar.cavity.material.opacity=.3+a*.7;}},
  getCharacters:()=>specs.map((s,i)=>({id:i,name:s.name,role:s.role})),
 };
-function resize(){camera.aspect=innerWidth/innerHeight;camera.position.z=innerWidth<600?9.8:8.8;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
+function resize(){camera.aspect=innerWidth/innerHeight;camera.position.z=innerWidth<600?8.5:7.6;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}
 addEventListener('resize',resize);
 let start=performance.now();
 function frame(now){requestAnimationFrame(frame);const t=(now-start)/1000;if(!avatar)return;
@@ -151,8 +196,8 @@ function frame(now){requestAnimationFrame(frame);const t=(now-start)/1000;if(!av
  avatar.eyes.forEach((eye,i)=>{eye.position.y=.34+Math.sin(t*1.7+i*.3)*.006;});
  const talking=speaking&&now<speakUntil; if(speaking&&now>=speakUntil)setSpeaking(false);
  const pulse=talking?(Math.sin(t*13)*.5+.5):0;
- avatar.mouth.scale.y=1+pulse*3.5;avatar.cavity.scale.y=.01+pulse*.075;
- avatar.upper.position.y=.025+pulse*.012;avatar.lower.position.y=-.035-pulse*.018;
+ avatar.mouth.scale.y=1+pulse*2.2;avatar.mouth.scale.x=1+pulse*.18;avatar.cavity.material.opacity=.35+pulse*.6;
+ avatar.halo.rotation.y=t*.08;
  renderer.render(scene,camera);
 }
 select(0);resize();requestAnimationFrame(frame);setTimeout(()=>loading.classList.add('off'),450);
