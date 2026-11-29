@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#030b11"><title>PRILINA — Realistic Neural Face V7</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03090e;color:#e9fbff;font-family:Inter,system-ui,Arial,sans-serif}#scene{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 40%,#0c2934 0%,#06131b 44%,#02070b 100%)}
+.hud{position:absolute;inset:0;z-index:2;pointer-events:none}.top{position:absolute;top:20px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-start}.brand{font-size:11px;letter-spacing:.28em;color:#89aab5}.brand strong{display:block;font-size:17px;color:#effcff;letter-spacing:.08em;margin-top:8px}.status{font:11px ui-monospace,monospace;color:#55eaff;letter-spacing:.16em}.orbit{position:absolute;width:min(86vw,520px);aspect-ratio:1;left:50%;top:43%;transform:translate(-50%,-50%);border:1px solid #3dddf01c;border-radius:50%;box-shadow:0 0 60px #21d9ed0b,inset 0 0 50px #21d9ed08}.orbit:before,.orbit:after{content:"";position:absolute;inset:-14px;border:1px dashed #42d8eb25;border-radius:50%;animation:spin 38s linear infinite}.orbit:after{inset:18px;border-style:solid;opacity:.5;animation-direction:reverse;animation-duration:55s}@keyframes spin{to{transform:rotate(360deg)}}
+.identity{position:absolute;top:70%;width:100%;text-align:center}.name{font-size:26px;letter-spacing:.32em;text-shadow:0 0 22px #38eaff}.state{font-size:12px;color:#8baab4;margin-top:8px;letter-spacing:.12em}.bottom{position:absolute;bottom:22px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:auto}.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.chip{border:1px solid #31505b;background:#07151dce;color:#b9dce5;border-radius:22px;padding:9px 13px;font-size:10px;letter-spacing:.1em}.chip.active{border-color:#48eaff;color:white;box-shadow:0 0 16px #35eaff26;background:#12303b}.actions{display:flex;gap:12px}.action{width:45px;height:45px;border:1px solid #28505c;background:#07151ee8;color:#dffaff;border-radius:50%;font-size:16px}.action.primary{background:#0d5362;border-color:#42eaff;box-shadow:0 0 22px #28d9ef40}.loading{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#03090e;color:#9fefff;font:11px ui-monospace,monospace;letter-spacing:.2em;text-align:center;transition:opacity .5s}.loading.hide{opacity:0;pointer-events:none}.loadbar{height:2px;width:170px;background:#15313b;margin:16px auto;overflow:hidden}.loadbar:after{content:"";display:block;width:40%;height:100%;background:#39eaff;animation:load 1s ease-in-out infinite alternate}@keyframes load{to{transform:translateX(150%)}}@media(max-height:650px){.identity{top:68%}.bottom{bottom:8px;gap:7px}.chip{padding:7px 10px}.orbit{top:42%;width:min(70vh,390px)}}@media(min-width:700px){.top{top:28px;left:34px;right:34px}.identity{top:75%}.bottom{bottom:25px}}
+</style></head><body><div id="scene"></div><div class="loading" id="loading"><div>BUILDING FACIAL GEOMETRY<div class="loadbar"></div><span id="loadstatus">INITIALIZING NEURAL SURFACE</span></div></div>
+<div class="hud"><header class="top"><div class="brand">PRILINA · NEURAL IDENTITY<strong>REALISTIC PARTICLE AVATAR</strong></div><div class="status" id="status">● ONLINE</div></header><div class="orbit"></div><div class="identity"><div class="name" id="name">A U R A</div><div class="state" id="state">PRESENT · AWAITING VOICE</div></div></div>
+<footer class="bottom"><div class="controls" id="personas"><button class="chip active" data-persona="0">AURA</button><button class="chip" data-persona="1">NYX</button><button class="chip" data-persona="2">LYRA</button></div><div class="controls"><button class="chip active" data-mood="calm">CALM</button><button class="chip" data-mood="smile">SMILE</button><button class="chip" data-mood="curious">CURIOUS</button><button class="chip" data-mood="sad">SOFT</button></div><div class="actions"><button class="action" id="listen">◖</button><button class="action primary" id="speak">✦</button></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script><script>
+(()=>{'use strict';
+const stage=document.getElementById('scene'),loading=document.getElementById('loading'),loadstatus=document.getElementById('loadstatus');
+if(!window.THREE){loadstatus.textContent='THREE.JS FAILED — CHECK INTERNET';return}
+let renderer;try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:innerWidth>600,powerPreference:'high-performance'});}catch(e){loadstatus.textContent='WEBGL NOT AVAILABLE ON THIS DEVICE';return}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,innerWidth<600?1.15:1.6));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0,0);stage.appendChild(renderer.domElement);
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(34,innerWidth/innerHeight,.1,100);camera.position.set(0,.05,7.2);
+const root=new THREE.Group();scene.add(root);
+const palettes=[0x6ceaff,0x78baff,0x8df2ff],N=innerWidth<600?26000:42000;
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),smooth=(a,b,x)=>{let t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const points=[],colors=[],sizes=[],meta=[];
+function add(x,y,z,kind='skin',extra=0){points.push(x,y,z);meta.push({x,y,z,kind,extra});let c=new THREE.Color(kind==='hair'?0x58c9ef:kind==='lip'?0xa3f6ff:kind==='eye'?0xd7fdff:palettes[0]);let gl=rand(.62,1.25);colors.push(c.r*gl,c.g*gl,c.b*gl);sizes.push(rand(.7,1.65))}
+function facePoint(u,v){let y=-1.04+v*2.18;let yn=(y-.05)/1.12;let width=.76*Math.sqrt(Math.max(.015,1-yn*yn))*(.80+.20*smooth(-.7,.2,y));let x=(u*2-1)*width;let z=.03+.53*Math.sqrt(Math.max(.01,1-Math.pow(x/.86,2)-Math.pow(yn*.92,2)));
+let ax=Math.abs(x);
+// cheek volume, eye socket recess, nose bridge and tip
+z+=.095*Math.exp(-Math.pow((ax-.39)/.19,2)-Math.pow((y+.18)/.25,2));
+z-=.085*Math.exp(-Math.pow((ax-.255)/.145,2)-Math.pow((y-.30)/.105,2));
+z+=.23*Math.exp(-Math.pow(x/.105,2)-Math.pow((y-.02)/.34,2));
+z+=.31*Math.exp(-Math.pow(x/.14,2)-Math.pow((y+.19)/.115,2));
+z+=.08*Math.exp(-Math.pow((ax-.12)/.055,2)-Math.pow((y+.23)/.07,2));
+z-=.055*Math.exp(-Math.pow((ax-.07)/.035,2)-Math.pow((y+.25)/.025,2));
+// philtrum, cupid bow, upper and lower lip contour
+z+=.075*Math.exp(-Math.pow((ax-.07)/.055,2)-Math.pow((y+.48)/.035,2));
+z-=.07*Math.exp(-Math.pow(x/.19,2)-Math.pow((y+.535)/.018,2));
+z+=.075*Math.exp(-Math.pow(x/.19,2)-Math.pow((y+.575)/.038,2));
+z+=.07*Math.exp(-Math.pow((ax-.19)/.035,2)-Math.pow((y+.52)/.04,2));
+z+=.07*Math.exp(-Math.pow(x/.19,2)-Math.pow((y+.61)/.035,2));
+z+=.045*Math.exp(-Math.pow(x/.22,2)-Math.pow((y+.78)/.16,2));
+return [x,y,z]}
+function buildFace(){for(let i=0;i<N;i++){let u=Math.random(),v=Math.random();let [x,y,z]=facePoint(u,v);if(Math.random()<.17){ // redistribute samples toward facial landmarks
+ const side=Math.random()<.5?-1:1;let r=Math.random();
+ if(r<.55){x=side*rand(.15,.36);y=rand(.20,.39)}else if(r<.8){x=rand(-.16,.16);y=rand(-.67,-.49)}else{x=rand(-.10,.10);y=rand(-.28,-.08)}
+ let q=facePoint((x/.76+1)/2,clamp((y+1.04)/2.18,0,1));x=q[0];y=q[1];z=q[2]+.012;
+ }add(x+rand(-.003,.003),y+rand(-.003,.003),z,'skin')}
+}
+function curve(pointsN,fn,kind='hair'){for(let i=0;i<pointsN;i++){let t=i/(pointsN-1),p=fn(t);add(p[0],p[1],p[2],kind)}}
+function buildHair(){// rear hair cap and long side locks
+ for(let i=0;i<7500;i++){let a=Math.random()*Math.PI*2,v=rand(0,Math.PI),x=.83*Math.sin(v)*Math.cos(a),y=.12+1.12*Math.cos(v),z=-.12+.62*Math.sin(v)*Math.sin(a);if(z>.30&&y<.78)continue;add(x,y,z,'hair')}
+ for(let side of [-1,1])for(let k=0;k<17;k++){let phase=rand(0,6);curve(100,t=>[side*(.52+.16*Math.sin(t*2.8+phase*.1)+k*.008),.95-t*2.28+Math.sin(t*5+phase)*.035,.12+Math.sin(t*5+phase)*.11],'hair')}
+ // fringe strands framing forehead
+ for(let k=0;k<15;k++){let start=-.58+k*.082;curve(70,t=>[start+Math.sin(t*3+k*.3)*.12,.94-t*.43+Math.sin(t*5+k)*.035,.36+Math.sin(t*3+k)*.06],'hair')}
+}
+function buildBust(){for(let i=0;i<9000;i++){let a=Math.random()*Math.PI*2;let p=Math.random();let x=Math.cos(a)*1.24*Math.sqrt(p),y=-1.0-Math.sin(p*Math.PI/2)*.60+Math.sin(a)*.12,z=.0+Math.sin(a)*.35;add(x,y,z,'skin')}
+ // draped sari-like luminous cloth across shoulders
+ for(let side of [-1,1])for(let k=0;k<4;k++)curve(220,t=>[side*(.1+t*1.05),-.62-t*.72+Math.sin(t*4+k)*.045,.40+Math.sin(t*Math.PI)*.12+k*.012],'hair')}
+function buildEyes(){for(let side of [-1,1]){let cx=side*.255,cy=.30;
+ // iris and pupil concentric particle rings, luminous almond eye contours
+ for(let i=0;i<420;i++){let a=Math.random()*Math.PI*2,r=Math.sqrt(Math.random());let x=cx+Math.cos(a)*.062*r,y=cy+Math.sin(a)*.034*r;add(x,y,.62+(.035*(1-r)),'eye')}
+ for(let i=0;i<220;i++){let a=Math.random()*Math.PI*2,r=rand(.014,.025);add(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.72,.665,'eye')}
+ for(let j=0;j<130;j++){let t=j/129;let x=side*(.12+t*.27),arch=Math.sin(t*Math.PI);add(x,cy+arch*.055,.61,'eye');add(x,cy-arch*.036,.605,'eye')}
+ for(let j=0;j<110;j++){let t=j/109;add(side*(.11+t*.30),.47+Math.sin(t*Math.PI)*.055,.59,'hair')}
+ }}
+function buildMouth(){for(let j=0;j<220;j++){let t=j/219,x=(t-.5)*.36;add(x,-.535+Math.sin(t*Math.PI)*.025,.72,'lip');add(x,-.61-Math.sin(t*Math.PI)*.027,.715,'lip')}}
+buildFace();buildHair();buildBust();buildEyes();buildMouth();
+const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(points,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));geo.setAttribute('aSize',new THREE.Float32BufferAttribute(sizes,1));
+const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,uniforms:{uPR:{value:Math.min(devicePixelRatio||1,1.5)},uTime:{value:0}},vertexShader:`attribute float aSize;uniform float uPR;uniform float uTime;varying vec3 vColor;varying float vAlpha;void main(){vColor=color;vec3 p=position;float w=sin(uTime*1.1+aSize*4.0+position.y*2.0)*.006;p.x+=w;p.y+=cos(uTime*.8+position.x*3.0)*.004;vec4 mv=modelViewMatrix*vec4(p,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPR*(9.0/max(1.0,-mv.z)),1.0,7.0);vAlpha=.55+0.45*sin(uTime*1.8+aSize*7.0)*sin(uTime*1.8+aSize*7.0);}`,fragmentShader:`varying vec3 vColor;varying float vAlpha;void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;float core=1.0-smoothstep(.05,.5,d);float halo=exp(-d*9.0)*.45;gl_FragColor=vec4(vColor,(core*.75+halo)*vAlpha*.9);}`});
+root.add(new THREE.Points(geo,mat));
+const clock=new THREE.Clock();let mood='calm',talking=false,blink=0,nextBlink=2.5,elapsed=0,first=false;
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);elapsed+=dt;mat.uniforms.uTime.value=elapsed;if(elapsed>nextBlink){blink=Math.max(0,1-Math.abs((elapsed-nextBlink)/.16));if(elapsed>nextBlink+.16)nextBlink=elapsed+rand(2.4,5.4)}
+root.rotation.y=Math.sin(elapsed*.27)*.10;root.rotation.x=Math.sin(elapsed*.19)*.025;root.position.y=Math.sin(elapsed*.8)*.025;camera.position.x+=(targetX-camera.position.x)*.025;camera.position.y+=(targetY-camera.position.y)*.025;renderer.render(scene,camera);if(!first){first=true;loadstatus.textContent='FACIAL PARTICLE MESH ONLINE';setTimeout(()=>loading.classList.add('hide'),250)}}
+let targetX=0,targetY=.05;addEventListener('pointermove',e=>{targetX=clamp((e.clientX/innerWidth-.5)*.32,-.18,.18);targetY=.05-clamp((e.clientY/innerHeight-.5)*.18,-.1,.1)},{passive:true});
+function selectPersona(i){document.getElementById('name').textContent=['A U R A','N Y X','L Y R A'][i];document.querySelectorAll('[data-persona]').forEach(b=>b.classList.toggle('active',+b.dataset.persona===i));root.rotation.z=rand(-.025,.025)}
+document.querySelectorAll('[data-persona]').forEach(b=>b.onclick=()=>selectPersona(+b.dataset.persona));
+document.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{mood=b.dataset.mood;document.querySelectorAll('[data-mood]').forEach(x=>x.classList.toggle('active',x===b));document.getElementById('state').textContent=mood.toUpperCase()+' · NEURAL EXPRESSION'});
+document.getElementById('listen').onclick=()=>{document.getElementById('state').textContent='LISTENING · MICROPHONE NOT CONNECTED'};
+document.getElementById('speak').onclick=()=>{if(!('speechSynthesis'in window)){document.getElementById('state').textContent='BROWSER VOICE UNAVAILABLE';return}let u=new SpeechSynthesisUtterance('আমি প্রিলিনা। তোমার সঙ্গে কথা বলতে পেরে ভালো লাগছে।');u.lang='bn-BD';u.rate=.9;u.onstart=()=>document.getElementById('state').textContent='SPEAKING · DEMO';u.onend=()=>document.getElementById('state').textContent='PRESENT · AWAITING VOICE';speechSynthesis.cancel();speechSynthesis.speak(u)};
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);let pr=Math.min(devicePixelRatio||1,innerWidth<600?1.15:1.6);renderer.setPixelRatio(pr);mat.uniforms.uPR.value=pr});
+animate();
+})();
+</script></body></html>
