@@ -57,21 +57,30 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
   <section class="visual"><canvas id="avatar"></canvas><div class="scan"></div><div class="caption">PARTICLE MATRIX / LIVE RENDER</div><div class="identity"><strong id="who">A U R A</strong><small>FEMALE NEURAL HOLOGRAM</small></div><div class="status"><button id="mic" aria-label="Microphone">♩</button><span class="bars" id="bars"></span><span id="state">PRILINA IS STANDING BY</span><button id="power" aria-label="Power">⏻</button></div><div class="loading" id="loading">INITIALIZING HOLOGRAM MATRIX…</div></section>
  </main>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/three@0.160.0/build/three.min.js'"></script>
 <script>
 (()=> {
  const loading=document.getElementById('loading'),canvas=document.getElementById('avatar');
- if(!window.THREE){loading.textContent='3D ENGINE COULD NOT LOAD';return}
+ if(!window.THREE){loading.textContent='NEURAL ENGINE OFFLINE · CHECK CONNECTION';return}
+ let renderer;
+ try {
+  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
+ } catch(error) {
+  console.error('Prilina hologram WebGL initialization failed:',error);
+  loading.textContent='HOLOGRAM NEEDS WEBGL · DEVICE OR BROWSER NOT SUPPORTED';
+  return;
+ }
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,0,8.4);
- const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);
 
  const root=new THREE.Group();scene.add(root);
  // A continuous 3D bust mesh gives the hologram real facial volume; particles remain an overlay.
- const faceModel=new THREE.Group();root.add(faceModel);\n const headMotion=new THREE.Group();faceModel.add(headMotion);
+ const faceModel=new THREE.Group();root.add(faceModel);
+ const headMotion=new THREE.Group();faceModel.add(headMotion);
  const skinMat=new THREE.MeshPhysicalMaterial({color:0x9ceeff,emissive:0x14566a,emissiveIntensity:.48,metalness:.08,roughness:.42,transparent:true,opacity:.34,side:THREE.DoubleSide,depthWrite:false});
  const edgeMat=new THREE.MeshBasicMaterial({color:0x8ceeff,transparent:true,opacity:.7});
- const eyeMeshes=[],irisMeshes=[];\n const eyeWhite=new THREE.MeshPhysicalMaterial({color:0xc9faff,emissive:0x286b83,emissiveIntensity:.7,roughness:.2,transparent:true,opacity:.9});
+ const eyeMeshes=[],irisMeshes=[];
+ const eyeWhite=new THREE.MeshPhysicalMaterial({color:0xc9faff,emissive:0x286b83,emissiveIntensity:.7,roughness:.2,transparent:true,opacity:.9});
  const irisMat=new THREE.MeshBasicMaterial({color:0x25bddd});
  const pupilMat=new THREE.MeshBasicMaterial({color:0x03131d});
  const lipMat=new THREE.MeshPhysicalMaterial({color:0xffb6d4,emissive:0x67283f,emissiveIntensity:.28,roughness:.32,transparent:true,opacity:.82});
@@ -106,7 +115,8 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
  tube(lowerLip,[[-.17,.09,.50],[-.09,.045,.54],[0,.035,.55],[.09,.045,.54],[.17,.09,.50]],.025,lipMat,32);
  const jaw=orb(headMotion,0,-.08,.16,.52,.34,.36,skinMat,32);
  // Hair cap sits behind forehead; many curved locks fall past shoulders.
- const hairGroup=new THREE.Group();faceModel.add(hairGroup);\n const hairMat=new THREE.MeshPhysicalMaterial({color:0x55cde9,emissive:0x12617a,emissiveIntensity:.75,metalness:.25,roughness:.25,transparent:true,opacity:.72});
+ const hairGroup=new THREE.Group();faceModel.add(hairGroup);
+ const hairMat=new THREE.MeshPhysicalMaterial({color:0x55cde9,emissive:0x12617a,emissiveIntensity:.75,metalness:.25,roughness:.25,transparent:true,opacity:.72});
  orb(hairGroup,0,1.22,-.13,.82,.78,.58,hairMat,40);
  for(const s of [-1,1]){
   for(let n=0;n<12;n++){
@@ -292,7 +302,16 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
   for(let i=0;i<count;i++){let k=i*3,f=morph,drift=Math.sin(t*1.15+i*.013)*.012,breath=Math.sin(t*1.25)*.025;p[k]=previous[k]+(targets[k]-previous[k])*f+drift;p[k+1]=previous[k+1]+(targets[k+1]-previous[k+1])*f+breath+Math.sin(t+i*.02)*.008;p[k+2]=previous[k+2]+(targets[k+2]-previous[k+2])*f+Math.sin(t*1.4+i*.018)*.022}
   geo.attributes.position.needsUpdate=true;root.rotation.y=Math.sin(t*.22)*.045;root.rotation.z=Math.sin(t*.3)*.012;renderer.render(scene,camera)
  }
- requestAnimationFrame(frame);loading.classList.add('hide');window.PrilinaHologramReady=true;
+ try {
+  resize();
+  requestAnimationFrame(frame);
+  loading.classList.add('hide');
+  window.PrilinaHologramReady=true;
+  window.dispatchEvent(new CustomEvent('prilina-hologram-rendering'));
+ } catch(error) {
+  console.error('Prilina hologram startup failed:',error);
+  loading.textContent='HOLOGRAM STARTUP ERROR · RELOAD PAGE';
+ }
 })();
 </script>
 </body></html>
