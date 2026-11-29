@@ -144,35 +144,48 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
  // Cupid's bow and lower lip as curved, dimensional forms.
  tube(v4CharacterModel,[[-.19,.105,.49],[-.11,.13,.535],[-.045,.115,.55],[0,.135,.55],[.045,.115,.55],[.11,.13,.535],[.19,.105,.49]],.027,v4LipMat,36);
  tube(v4CharacterModel,[[-.17,.09,.50],[-.09,.045,.54],[0,.035,.55],[.09,.045,.54],[.17,.09,.50]],.025,v4LipMat,32);
- // V4 hair: dense scalp cap plus two continuous, layered side curtains.
+ // V4 hair redesign: a rear-set scalp cap and two clearly separated, flowing side curtains.
+ // Keep every hair surface behind the facial plane so the forehead, eyes and cheeks remain unobstructed.
  const v4HairGroup=new THREE.Group();v4CharacterModel.add(v4HairGroup);
- const v4HairMat=new THREE.MeshPhysicalMaterial({color:0x55cde9,emissive:0x12617a,emissiveIntensity:.82,metalness:.18,roughness:.28,transparent:true,opacity:.86,side:THREE.DoubleSide,depthWrite:false});
- const v4HairHighlight=new THREE.MeshBasicMaterial({color:0xb9f6ff,transparent:true,opacity:.72});
- orb(v4HairGroup,0,1.22,-.13,.82,.78,.58,v4HairMat,48);
- // A soft rear curtain fills the gap from crown to shoulders without covering the face.
- for(const s of [-1,1]){
-  for(let n=0;n<20;n++){
-   const u=n/19,offset=u*.25,phase=u*Math.PI*2;
-   const points=[
-    [s*(.48+offset*.38),1.55,.18],
-    [s*(.61+offset*.72+.025*Math.sin(phase)),1.17,.31],
-    [s*(.70+offset+.035*Math.sin(phase+.5)),.48,.34],
-    [s*(.76+offset+.045*Math.sin(phase+1)), -.30,.29],
-    [s*(.83+offset+.055*Math.sin(phase+1.4)), -.96,.20],
-    [s*(.91+offset+.035*Math.sin(phase+1.8)), -1.40,.09]
+ const v4HairMat=new THREE.MeshPhysicalMaterial({color:0x42b9d8,emissive:0x0d536b,emissiveIntensity:.62,metalness:.12,roughness:.34,transparent:true,opacity:.78,side:THREE.DoubleSide,depthWrite:false});
+ const v4HairHighlight=new THREE.MeshBasicMaterial({color:0xb9f6ff,transparent:true,opacity:.58});
+ // The cap is pushed behind the skull instead of forming a round mask over the forehead.
+ orb(v4HairGroup,0,1.25,-.34,.77,.76,.39,v4HairMat,48);
+ for(const side of [-1,1]){
+  // Two substantial outer locks define the hair silhouette from crown to shoulders.
+  tube(v4HairGroup,[
+   [side*.54,1.60,-.035],[side*.68,1.28,-.055],
+   [side*.77,.76,-.075],[side*.84,.12,-.085],
+   [side*.93,-.62,-.10],[side*1.08,-1.38,-.12]
+  ],.034,v4HairMat,72);
+  tube(v4HairGroup,[
+   [side*.63,1.48,-.10],[side*.75,1.08,-.11],
+   [side*.84,.48,-.12],[side*.91,-.18,-.13],
+   [side*1.00,-.83,-.14],[side*1.13,-1.34,-.14]
+  ],.024,v4HairMat,72);
+  // Individual curved locks add density while staying outside the face and neck silhouette.
+  for(let n=0;n<14;n++){
+   const u=n/13,phase=u*Math.PI*2,spread=.025+u*.20;
+   const pts=[
+    [side*(.59+spread*.18),1.58,-.075],
+    [side*(.70+spread*.30),1.20,-.095],
+    [side*(.79+spread*.48+.018*Math.sin(phase)),.62,-.11],
+    [side*(.86+spread*.62+.025*Math.sin(phase+.6)),-.05,-.12],
+    [side*(.96+spread*.72+.035*Math.sin(phase+1.1)),-.76,-.13],
+    [side*(1.06+spread*.72+.025*Math.sin(phase+1.6)),-1.38,-.14]
    ];
-   tube(v4HairGroup,points,.014+(n%4)*.002,v4HairMat,64);
+   tube(v4HairGroup,pts,.012+(n%3)*.003,v4HairMat,64);
   }
-  // Fine luminous strands sit on the outside edge and give the hair a natural layered silhouette.
-  for(let n=0;n<8;n++){
-   const u=n/7,offset=.05+u*.28,phase=u*2.4;
+  // A few fine outer highlights make the long hair readable without a bright wireframe look.
+  for(let n=0;n<5;n++){
+   const u=n/4,offset=.035+u*.22,phase=u*2.1;
    tube(v4HairGroup,[
-    [s*(.56+offset*.25),1.58,.24],
-    [s*(.70+offset*.55),1.10,.39],
-    [s*(.78+offset+.035*Math.sin(phase)),.35,.40],
-    [s*(.86+offset+.045*Math.sin(phase+.8)),-.48,.31],
-    [s*(.96+offset*.6+.035*Math.sin(phase+1.5)),-1.30,.14]
-   ],.0055,v4HairHighlight,56);
+    [side*(.62+offset*.15),1.62,-.015],
+    [side*(.76+offset*.25),1.13,-.025],
+    [side*(.86+offset*.45),.42,-.035],
+    [side*(.95+offset*.55),-.38,-.045],
+    [side*(1.10+offset*.35),-1.30,-.055]
+   ],.006,v4HairHighlight,56);
   }
  }
  // Shoulder and upper-torso silhouette completes the bust.
