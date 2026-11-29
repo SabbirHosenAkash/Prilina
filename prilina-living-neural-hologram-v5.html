@@ -123,10 +123,9 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
  // Head, chin and neck volumes.
  orb(v4CharacterModel,0,.48,0,.76,.99,.52,v4SkinMat,48);
  orb(v4CharacterModel,0,-.23,-.015,.235,.49,.27,v4SkinMat,32);
- // Cheekbone highlights and ears — copied from the supplied V4 reference.
+ // Keep the face sides smooth: omit the separate ear and cheek overlay meshes.
+ // The continuous head surface and particle sculpt define the side contours without stacked layers.
  for(const s of [-1,1]){
-  orb(v4CharacterModel,s*.68,.27,.03,.13,.24,.16,v4SkinMat,24);
-  orb(v4CharacterModel,s*.43,.10,.355,.22,.18,.12,v4SkinMat,24);
   // Layered eyes, iris and pupil match the original V4 facial proportions.
   orb(v4CharacterModel,s*.295,.69,.445,.145,.083,.055,v4EyeWhite,32);
   orb(v4CharacterModel,s*.295,.69,.493,.048,.052,.018,v4IrisMat,24);
@@ -326,11 +325,7 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
    const lower=.075-.035*(1-t*t);
    add(x,upper,.635,'lip');add(x,lower,.64,'lip');
   }
-  // Soft jawline and cheek highlight accents.
-  for(const side of [-1,1])for(let j=0;j<180;j++){
-   const t=j/179,y=.32-t*.92,x=side*faceWidth*(.78-.12*t);
-   add(x,y,.34+.12*Math.sin(t*Math.PI),'skinlight');
-  }
+  // No separate side-cheek highlight strips: keep both sides of the face clean.
   // Trim to fixed GPU buffer size, then distribute the remaining fine particles.
   while(pts.length<count){
    const p=ellipsoid(0,-.92,-.08,1.12,.49,.42);add(p[0],p[1],p[2],'body');
