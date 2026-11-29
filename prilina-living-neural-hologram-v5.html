@@ -144,13 +144,35 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
  // Cupid's bow and lower lip as curved, dimensional forms.
  tube(v4CharacterModel,[[-.19,.105,.49],[-.11,.13,.535],[-.045,.115,.55],[0,.135,.55],[.045,.115,.55],[.11,.13,.535],[.19,.105,.49]],.027,v4LipMat,36);
  tube(v4CharacterModel,[[-.17,.09,.50],[-.09,.045,.54],[0,.035,.55],[.09,.045,.54],[.17,.09,.50]],.025,v4LipMat,32);
- // Hair cap sits behind forehead; many curved locks fall past shoulders.
- const v4HairMat=new THREE.MeshPhysicalMaterial({color:0x55cde9,emissive:0x12617a,emissiveIntensity:.75,metalness:.25,roughness:.25,transparent:true,opacity:.72});
- orb(v4CharacterModel,0,1.22,-.13,.82,.78,.58,v4HairMat,40);
+ // V4 hair: dense scalp cap plus two continuous, layered side curtains.
+ const v4HairGroup=new THREE.Group();v4CharacterModel.add(v4HairGroup);
+ const v4HairMat=new THREE.MeshPhysicalMaterial({color:0x55cde9,emissive:0x12617a,emissiveIntensity:.82,metalness:.18,roughness:.28,transparent:true,opacity:.86,side:THREE.DoubleSide,depthWrite:false});
+ const v4HairHighlight=new THREE.MeshBasicMaterial({color:0xb9f6ff,transparent:true,opacity:.72});
+ orb(v4HairGroup,0,1.22,-.13,.82,.78,.58,v4HairMat,48);
+ // A soft rear curtain fills the gap from crown to shoulders without covering the face.
  for(const s of [-1,1]){
-  for(let n=0;n<12;n++){
-   const offset=n*.018,phase=n*.42;
-   tube(v4CharacterModel,[[s*(.45+offset),1.55,.22],[s*(.67+offset),1.15,.28],[s*(.72+offset+.06*Math.sin(phase)),.45,.24],[s*(.78+offset+.10*Math.sin(phase)), -.55,.18],[s*(.90+offset),-1.35,.04]],.012+(n%3)*.003,v4HairMat,42);
+  for(let n=0;n<20;n++){
+   const u=n/19,offset=u*.25,phase=u*Math.PI*2;
+   const points=[
+    [s*(.48+offset*.38),1.55,.18],
+    [s*(.61+offset*.72+.025*Math.sin(phase)),1.17,.31],
+    [s*(.70+offset+.035*Math.sin(phase+.5)),.48,.34],
+    [s*(.76+offset+.045*Math.sin(phase+1)), -.30,.29],
+    [s*(.83+offset+.055*Math.sin(phase+1.4)), -.96,.20],
+    [s*(.91+offset+.035*Math.sin(phase+1.8)), -1.40,.09]
+   ];
+   tube(v4HairGroup,points,.014+(n%4)*.002,v4HairMat,64);
+  }
+  // Fine luminous strands sit on the outside edge and give the hair a natural layered silhouette.
+  for(let n=0;n<8;n++){
+   const u=n/7,offset=.05+u*.28,phase=u*2.4;
+   tube(v4HairGroup,[
+    [s*(.56+offset*.25),1.58,.24],
+    [s*(.70+offset*.55),1.10,.39],
+    [s*(.78+offset+.035*Math.sin(phase)),.35,.40],
+    [s*(.86+offset+.045*Math.sin(phase+.8)),-.48,.31],
+    [s*(.96+offset*.6+.035*Math.sin(phase+1.5)),-1.30,.14]
+   ],.0055,v4HairHighlight,56);
   }
  }
  // Shoulder and upper-torso silhouette completes the bust.
@@ -371,7 +393,7 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
   if(speaking&&!analyser&&manualViseme==='sil')ttsLevel=Math.max(ttsLevel,.08+.10*(.5+.5*Math.sin(t*13)));
   setVisemePose();
   headMotion.rotation.y=Math.sin(t*.34)*.055+Math.sin(t*.91)*.012;headMotion.rotation.x=Math.sin(t*.55)*.018+(speaking?Math.sin(t*3)*.008:0);headMotion.position.y=Math.sin(t*1.15)*.018;
-  hairGroup.rotation.z=Math.sin(t*.72)*.025+Math.sin(t*1.31)*.009;hairGroup.rotation.x=Math.sin(t*.83)*.018;v4CharacterModel.rotation.y=Math.sin(t*.34)*.045;v4CharacterModel.rotation.z=Math.sin(t*.3)*.012;
+  hairGroup.rotation.z=Math.sin(t*.72)*.025+Math.sin(t*1.31)*.009;hairGroup.rotation.x=Math.sin(t*.83)*.018;v4CharacterModel.rotation.y=Math.sin(t*.34)*.045;v4CharacterModel.rotation.z=Math.sin(t*.3)*.012;if(typeof v4HairGroup!=='undefined'){v4HairGroup.rotation.z=Math.sin(t*.72)*.012+Math.sin(t*1.1)*.006;v4HairGroup.rotation.x=Math.sin(t*.83)*.009;}
   const p=geo.attributes.position.array;
   for(let i=0;i<count;i++){let k=i*3,f=morph,drift=Math.sin(t*1.15+i*.013)*.012,breath=Math.sin(t*1.25)*.025;p[k]=previous[k]+(targets[k]-previous[k])*f+drift;const mouthLandmark=Math.abs(targets[k])<.205&&targets[k+1]>.055&&targets[k+1]<.22;const lipMotion=mouthLandmark?mouthParticleOpen*(.018+Math.sin(t*18)*.006):0;p[k+1]=previous[k+1]+(targets[k+1]-previous[k+1])*f+breath+Math.sin(t+i*.02)*.008+lipMotion;p[k+2]=previous[k+2]+(targets[k+2]-previous[k+2])*f+Math.sin(t*1.4+i*.018)*.022}
   geo.attributes.position.needsUpdate=true;root.rotation.y=Math.sin(t*.22)*.045;root.rotation.z=Math.sin(t*.3)*.012;renderer.render(scene,camera)
