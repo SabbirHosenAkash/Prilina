@@ -1,101 +1,114 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#020b12">
-<title>PRILINA — Luminous Human Particle Avatar v3</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#031016"><title>PRILINA — Aura & Nyx Particle Hologram V3</title>
 <style>
-:root{--cyan:#63edff;--blue:#388fff;--muted:#91aeb9}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#09232e 0%,#04131b 48%,#02070c 100%);color:#eafaff;font-family:Inter,system-ui,Arial,sans-serif}
-body:before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(83,194,220,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(83,194,220,.05) 1px,transparent 1px);background-size:42px 42px;pointer-events:none}
-#stage{position:absolute;inset:0}canvas{width:100%;height:100%;display:block}.top{position:absolute;z-index:3;top:22px;left:22px;right:22px;display:flex;justify-content:space-between}.micro{font:10px ui-monospace,monospace;letter-spacing:.3em;color:#8caeb9}.micro b{color:var(--cyan);font-weight:400}.brand{font-size:17px;font-weight:600;margin-top:7px}.clock{font:18px ui-monospace,monospace;letter-spacing:.12em}.ring{position:absolute;z-index:1;width:min(78vw,470px);aspect-ratio:1;border:1px solid rgba(62,222,247,.24);border-radius:50%;left:50%;top:43%;transform:translate(-50%,-50%);box-shadow:0 0 55px rgba(30,196,234,.05),inset 0 0 55px rgba(30,196,234,.04);pointer-events:none}.ring:before{content:"";position:absolute;inset:-13px;border:1px dashed rgba(62,222,247,.23);border-radius:50%;animation:spin 40s linear infinite}.ring:after{content:"";position:absolute;inset:15px;border:1px solid rgba(62,222,247,.09);border-radius:50%}@keyframes spin{to{transform:rotate(360deg)}}.identity{position:absolute;z-index:3;top:68%;width:100%;text-align:center;pointer-events:none}.name{font-size:27px;letter-spacing:.25em;font-weight:700;text-shadow:0 0 22px #55eaff}.state{font-size:14px;color:#c1d8df;margin-top:9px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);margin-right:9px}.eq{display:flex;justify-content:center;align-items:center;gap:4px;height:24px;margin-top:17px}.eq i{width:3px;height:5px;background:#39dff3;border-radius:5px;opacity:.7;animation:eq .7s ease-in-out infinite alternate}.eq i:nth-child(3n){animation-delay:.2s}.eq i:nth-child(4n){animation-delay:.4s}@keyframes eq{to{height:20px;opacity:1}}.bottom{position:absolute;z-index:4;bottom:18px;left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:10px}.caption{font-size:11px;color:#7897a2}.personas{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;padding:0 12px}.persona{border:1px solid rgba(88,216,241,.25);background:rgba(4,25,34,.82);color:#bfe9f2;padding:8px 11px;border-radius:20px;font-size:9px;letter-spacing:.1em}.persona.active{border-color:#5ceaff;background:rgba(39,195,225,.2);color:white;box-shadow:0 0 16px #3ad9f433}.actions{display:flex;gap:18px}.action{width:44px;height:44px;border-radius:50%;border:1px solid rgba(137,216,232,.28);background:rgba(14,35,45,.9);color:#effcff;font-size:16px}.action.talk{background:#ff465a;border-color:#ff465a;box-shadow:0 0 22px #ff465a44}.actionLabel{text-align:center;font-size:9px;color:#809da7;margin-top:4px}.loading{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#020b12;color:#a9eaf3;font:11px ui-monospace;letter-spacing:.2em}.loading.hide{display:none}.note{position:absolute;right:16px;top:50%;writing-mode:vertical-rl;font:9px ui-monospace;letter-spacing:.2em;color:#4c7e8c;z-index:2}@media(max-height:680px){.ring{width:min(65vw,340px);top:42%}.identity{top:66%}.bottom{bottom:8px;gap:6px}.caption{display:none}.persona{padding:6px 9px}.action{width:38px;height:38px}}@media(min-width:700px){.ring{width:440px;top:44%}.identity{top:72%}.bottom{bottom:24px}.top{left:36px;right:36px;top:30px}}
+:root{--cyan:#39eaff;--blue:#368cff;--ice:#c9f8ff;--bg:#02090e}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#09202b 0%,#041118 48%,#02070b 100%);color:#eafaff;font-family:Inter,system-ui,Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(74,195,221,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(74,195,221,.045) 1px,transparent 1px);background-size:42px 42px;mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);pointer-events:none}
+#stage{position:absolute;inset:0}canvas{display:block;width:100%;height:100%}.top{position:absolute;top:22px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:flex-start;z-index:3}.eyebrow{font-size:11px;letter-spacing:.34em;color:#8daeb9}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 12px var(--cyan);margin-right:9px}.brand{font-size:18px;font-weight:600;margin-top:7px;letter-spacing:.02em}.timer{font:19px ui-monospace,monospace;letter-spacing:.12em;color:#d9f8ff}.hud{position:absolute;inset:0;pointer-events:none;z-index:2}.orbit{position:absolute;width:min(72vw,430px);aspect-ratio:1;border:1px solid rgba(45,215,242,.28);border-radius:50%;left:50%;top:44%;transform:translate(-50%,-50%);box-shadow:0 0 35px rgba(20,197,232,.05),inset 0 0 45px rgba(20,197,232,.035)}.orbit:before,.orbit:after{content:"";position:absolute;inset:-13px;border:1px dashed rgba(48,220,246,.18);border-radius:50%;animation:spin 35s linear infinite}.orbit:after{inset:14px;border-style:solid;border-color:rgba(48,220,246,.08);animation:spin 55s linear reverse infinite}@keyframes spin{to{transform:rotate(360deg)}}.identity{position:absolute;top:69%;width:100%;text-align:center}.name{font-size:30px;letter-spacing:.22em;font-weight:700;text-shadow:0 0 20px #50eaff}.state{margin-top:12px;color:#b8d1da;font-size:15px}.bars{display:flex;justify-content:center;align-items:center;gap:4px;height:25px;margin-top:23px}.bars i{width:3px;height:5px;background:#18cde4;opacity:.65;border-radius:4px;animation:eq .8s ease-in-out infinite alternate}.bars i:nth-child(3n){animation-delay:.2s}.bars i:nth-child(4n){animation-delay:.4s}@keyframes eq{to{height:19px;opacity:1}}.bottom{position:absolute;bottom:24px;left:0;right:0;z-index:4;display:flex;flex-direction:column;align-items:center;gap:13px}.hint{font-size:12px;color:#63818b}.controls{display:flex;gap:11px;align-items:center}.persona{border:1px solid rgba(89,221,244,.24);background:rgba(5,25,34,.72);color:#bfeaf3;padding:9px 12px;border-radius:22px;font-size:10px;letter-spacing:.08em}.persona.active{background:rgba(20,194,224,.18);border-color:#42eaff;color:#fff;box-shadow:0 0 15px #1ac9e733}.actions{display:flex;gap:18px;margin-top:2px}.action{border:1px solid rgba(131,203,220,.22);background:rgba(14,31,40,.8);color:#e9fbff;border-radius:50%;width:48px;height:48px;font-size:17px}.action.end{background:#ff4355;border-color:#ff4355;box-shadow:0 0 25px #ff435544}.label{font-size:10px;color:#76949e;text-align:center;margin-top:5px}.side{position:absolute;right:22px;top:50%;transform:translateY(-50%);font:9px ui-monospace,monospace;letter-spacing:.2em;color:#4e7e8c;writing-mode:vertical-rl;z-index:3}.loading{position:absolute;inset:0;display:grid;place-items:center;color:#9bdce8;font:12px ui-monospace;letter-spacing:.2em;z-index:8;background:#02090e}.loading.hide{display:none}@media(max-height:650px){.orbit{width:min(62vw,330px);top:43%}.identity{top:68%}.bottom{bottom:10px;gap:7px}.persona{padding:7px 9px}.hint{display:none}}@media(min-width:700px){.orbit{width:430px;top:46%}.identity{top:75%}.bottom{bottom:26px}.top{left:38px;right:38px;top:30px}}
 </style></head>
-<body><div id="stage"></div><div class="loading" id="loading">FORMING HUMAN PARTICLE MATRIX…</div>
-<header class="top"><div><div class="micro"><b>●</b> PRILINA / NEURAL PROJECTION</div><div class="brand">Luminous Human Avatar</div></div><div class="clock" id="clock">00:00</div></header>
-<div class="ring"></div><div class="note">LIVE PARTICLE BUST · WEBGL</div>
-<div class="identity"><div class="name" id="name">A U R A</div><div class="state"><span class="dot"></span><span id="state">Standby</span></div><div class="eq" id="eq"></div></div>
-<footer class="bottom"><div class="caption">Select a different holographic woman</div><div class="personas"><button class="persona active" data-id="0">AURA</button><button class="persona" data-id="1">LYRA</button><button class="persona" data-id="2">NYX</button><button class="persona" data-id="3">MIRA</button><button class="persona" data-id="4">ELARA</button></div><div class="actions"><div><button class="action" id="listen">◖</button><div class="actionLabel">Listen</div></div><div><button class="action talk" id="talk">✦</button><div class="actionLabel">Speak demo</div></div></div></footer>
+<body><div id="stage"></div><div class="loading" id="loading">INITIALIZING PARTICLE MATRIX…</div>
+<header class="top"><div><div class="eyebrow"><span class="dot"></span>PRILINA · NEURAL LINK</div><div class="brand">Aura & Nyx · Human Particle Hologram</div></div><div class="timer" id="clock">00:00</div></header>
+<div class="hud"><div class="orbit"></div><div class="identity"><div class="name" id="personaName">A U R A</div><div class="state"><span class="dot"></span><span id="stateText">Standing by</span></div><div class="bars" id="bars"></div></div></div>
+<div class="side">PARTICLE BUST / WEBGL RENDER</div>
+<footer class="bottom"><div class="hint">Choose a holographic identity</div><div class="controls" id="personas"><button class="persona active" data-id="0">AURA</button><button class="persona" data-id="1">NYX</button><button class="persona" data-id="2">LYRA</button><button class="persona" data-id="3">MIRA</button><button class="persona" data-id="4">ELARA</button></div><div class="actions"><div><button class="action" id="listen">◖</button><div class="label">Listen</div></div><div><button class="action end" id="speak">✦</button><div class="label">Speak demo</div></div></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 (()=>{
-const $=id=>document.getElementById(id),loading=$('loading');if(!window.THREE){loading.textContent='THREE.JS COULD NOT LOAD';return}
-const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,innerWidth/innerHeight,.1,100);camera.position.set(0,0,8.6);
-const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x000000,0);$('stage').appendChild(renderer.domElement);
-const avatar=new THREE.Group();scene.add(avatar);
-const COUNT=26000,pos=new Float32Array(COUNT*3),from=new Float32Array(COUNT*3),to=new Float32Array(COUNT*3),col=new Float32Array(COUNT*3),sizes=new Float32Array(COUNT);
-const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('aSize',new THREE.BufferAttribute(sizes,1));
-const material=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexColors:true,uniforms:{uPixelRatio:{value:Math.min(devicePixelRatio,1.6)}},vertexShader:`attribute float aSize;uniform float uPixelRatio;varying vec3 vColor;void main(){vColor=color;vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aSize*uPixelRatio*(310.0/-mv.z),1.0,7.0);}`,fragmentShader:`varying vec3 vColor;void main(){vec2 p=gl_PointCoord-.5;float d=length(p);if(d>.5)discard;float core=exp(-d*19.0);float halo=exp(-d*7.0);gl_FragColor=vec4(vColor,core*.88+halo*.23);}`});
-const points=new THREE.Points(geo,material);avatar.add(points);
-const rand=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
-function put(a,i,x,y,z){let k=i*3;a[k]=x;a[k+1]=y;a[k+2]=z}
-function line(i,x,y,z,jitter=.012){return [x+rand(-jitter,jitter),y+rand(-jitter,jitter),z+rand(-jitter,jitter)]}
-const styles=[
- {w:.76,h:1.08,hair:1.16,part:-.1,color:0x78dfff,eye:.265,lock:1.0},
- {w:.72,h:1.13,hair:1.27,part:.12,color:0x9befff,eye:.25,lock:.82},
- {w:.79,h:1.04,hair:.92,part:-.2,color:0x539fff,eye:.28,lock:1.18},
- {w:.74,h:1.1,hair:1.08,part:.04,color:0x75f2ed,eye:.255,lock:.95},
- {w:.70,h:1.16,hair:1.32,part:-.05,color:0x91d7ff,eye:.245,lock:1.3}
-];
-let active=0,mix=1,mode='idle',speakEnd=0,started=Date.now();
-function faceZ(xn,yn,s){let edge=Math.sqrt(Math.max(.025,1-xn*xn));let z=.46*edge;let nose=Math.exp(-Math.pow(xn/.19,2))*Math.exp(-Math.pow((yn+.02)/.46,2))*.22;let cheek=.035*Math.exp(-Math.pow((Math.abs(xn)-.55)/.22,2))*Math.exp(-Math.pow((yn+.18)/.28,2));let eyeSocket=-.045*Math.exp(-Math.pow((Math.abs(xn)-s.eye)/.16,2))*Math.exp(-Math.pow((yn-.18)/.11,2));return z+nose+cheek+eyeSocket}
-function curvePoints(add,n,fn,j=.012){for(let q=0;q<n;q++){let t=q/(n-1),p=fn(t);add(p[0],p[1],p[2],j)}}
-function makeShape(id){
- const s=styles[id],pointsList=[];
- const add=(x,y,z,j=.012)=>pointsList.push(...line(0,x,y,z,j));
- // Face: sample the front-facing sculpted surface, tapering the jaw and chin.
- for(let q=0;q<9800;q++){
-  let yn=rand(-.99,.99),y=.12+yn*s.h, jaw=.72+.28*Math.max(0,(yn+.25)/1.25),width=s.w*Math.sqrt(Math.max(.02,1-yn*yn))*jaw;
-  let x=rand(-1,1)*width,xn=x/(s.w*Math.sqrt(Math.max(.02,1-yn*yn))*jaw);
-  add(x,y,faceZ(xn,yn,s),.009);
+const stage=document.getElementById('stage'),loading=document.getElementById('loading');if(!window.THREE){loading.textContent='THREE.JS FAILED TO LOAD';return}
+const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,innerWidth/innerHeight,.1,100);camera.position.set(0,0,8.7);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.65));renderer.setSize(innerWidth,innerHeight);renderer.setClearColor(0x000000,0);stage.appendChild(renderer.domElement);
+const root=new THREE.Group();scene.add(root);
+const palettes=[0x69dcff,0x4a9dff,0x8eeaff,0x8ce9ff,0x66cfff],materials=[];
+const N=18500,positions=new Float32Array(N*3),targets=new Float32Array(N*3),colors=new Float32Array(N*3),sizes=new Float32Array(N);
+const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));geo.setAttribute('color',new THREE.BufferAttribute(colors,3));geo.setAttribute('aSize',new THREE.BufferAttribute(sizes,1));
+const mat=new THREE.PointsMaterial({size:.026,vertexColors:true,transparent:true,opacity:.92,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});
+const cloud=new THREE.Points(geo,mat);root.add(cloud);
+let persona=0,mode='idle',talkUntil=0;const rand=(a,b)=>a+Math.random()*(b-a);
+function put(arr,i,x,y,z){arr[i*3]=x;arr[i*3+1]=y;arr[i*3+2]=z}
+function surfaceEllipsoid(cx,cy,cz,rx,ry,rz){let u=Math.random()*Math.PI*2,v=Math.acos(rand(-1,1));return [cx+rx*Math.sin(v)*Math.cos(u),cy+ry*Math.cos(v),cz+rz*Math.sin(v)*Math.sin(u)]}
+function build(id){
+ const hair=[1.02,.76,1.18,1.05,1.28][id],faceW=[.79,.82,.73,.76,.71][id],faceH=[1.18,1.12,1.25,1.2,1.28][id],shift=[0,-.04,.06,.02,-.02][id];
+ for(let i=0;i<N;i++){
+  let x,y,z,r=Math.random();
+  if(r<.55){
+   // Dense front-facing facial surface, tapered jaw and rounded chin.
+   let yn=rand(-.99,.99),jaw=.70+.30*Math.max(0,(yn+.28)/1.28);
+   let width=faceW*Math.sqrt(Math.max(.025,1-yn*yn))*jaw;
+   let xn=rand(-.98,.98),xx=xn*width;
+   let eyeSocket=Math.exp(-Math.pow((Math.abs(xn)-.34)/.19,2))*Math.exp(-Math.pow((yn-.16)/.12,2));
+   let cheek=.055*Math.exp(-Math.pow((Math.abs(xn)-.56)/.22,2))*Math.exp(-Math.pow((yn+.18)/.28,2));
+   let nose=.19*Math.exp(-Math.pow(xn/.16,2))*Math.exp(-Math.pow((yn+.03)/.48,2));
+   x=shift+xx;y=.68+yn*faceH;
+   z=.08+.48*Math.sqrt(Math.max(.015,1-xn*xn))*Math.sqrt(Math.max(.02,1-yn*yn))+cheek+nose-eyeSocket*.035;
+  }else if(r<.79){
+   // Hair cap plus dense side locks: retain V2's recognizable silhouette.
+   let side=Math.random()<.5?-1:1,t=Math.random();
+   if(Math.random()<.52){
+    let p=surfaceEllipsoid(shift,.93,-.03,faceW*1.16,faceH*1.12,.64);
+    x=p[0];y=p[1];z=p[2]-.035;
+   }else{
+    x=shift+side*(faceW*.72+rand(-.08,.28));
+    y=.95-t*(1.85*hair);z=rand(-.12,.48);
+   }
+  }else if(r<.93){
+   // Neck, collar and both shoulders form a clear bust frame.
+   if(Math.random()<.32){
+    let p=surfaceEllipsoid(shift,.02,-.02,.29,.55,.31);x=p[0];y=p[1];z=p[2];
+   }else{
+    let p=surfaceEllipsoid(shift,-.91,.0,1.35,.55,.52);x=p[0];y=p[1];z=p[2];
+   }
+  }else{
+   // Fine flowing hair wisps around the head and shoulders.
+   let side=Math.random()<.5?-1:1,t=Math.random();
+   x=shift+side*(.48+t*.42+Math.sin(t*7+id)*.09);
+   y=1.7-t*2.9*hair;z=rand(-.12,.55)+Math.sin(t*9)*.12;
+  }
+  // Facial landmarks: paired eyes/brows, nose bridge and a defined lip line.
+  if(i%17===0){
+   let f=Math.random(),side=Math.random()<.5?-1:1;
+   if(f<.30){
+    let a=rand(-1,1);x=shift+side*(.265+a*.145);y=.78+Math.sin((a+1)*Math.PI/2)*.045;z=.57+rand(0,.035);
+   }else if(f<.47){
+    let a=rand(-1,1);x=shift+side*(.265+a*.16);y=.94+Math.sin((a+1)*Math.PI/2)*.045;z=.55+rand(0,.035);
+   }else if(f<.66){
+    let a=rand(-1,1);x=shift+a*.055;y=.68-a*.40;z=.66+Math.max(0,1-Math.abs(a))* .10;
+   }else{
+    let a=rand(-1,1);x=shift+a*.18;y=.17-Math.sin((a+1)*Math.PI/2)*.045;z=.60+rand(0,.035);
+   }
+  }
+  put(targets,i,x,y,z);
  }
- // Eye rims, iris rings, pupils and eyebrows.
- for(const side of [-1,1]){
-  const cx=side*s.eye;
-  curvePoints(add,220,t=>{let x=cx+(t-.5)*.34;let y=.36+Math.sin(t*Math.PI)*.073;let xn=x/s.w,yn=(y-.12)/s.h;return [x,y,faceZ(xn,yn,s)+.028]},.006);
-  curvePoints(add,170,t=>{let a=t*Math.PI*2;let x=cx+Math.cos(a)*.061,y=.365+Math.sin(a)*.031;return [x,y,faceZ(x/s.w,(y-.12)/s.h,s)+.045]},.005);
-  for(let q=0;q<65;q++){let a=rand(0,Math.PI*2),r=Math.sqrt(Math.random())*.026;let x=cx+Math.cos(a)*r,y=.365+Math.sin(a)*r*.52;add(x,y,faceZ(x/s.w,(y-.12)/s.h,s)+.052,.003)}
-  curvePoints(add,190,t=>{let x=cx+(t-.5)*.36,y=.50+Math.sin(t*Math.PI)*.065;return [x,y,faceZ(x/s.w,(y-.12)/s.h,s)+.045]},.008);
+ const c=new THREE.Color(palettes[id]);
+ for(let i=0;i<N;i++){
+  let k=i*3,glow=Math.random(),faceSpark=(i%17===0)?1.35:1;
+  colors[k]=c.r*(.55+glow*.7)*faceSpark;
+  colors[k+1]=c.g*(.58+glow*.55)*faceSpark;
+  colors[k+2]=c.b*(.72+glow*.45)*faceSpark;
+  sizes[i]=rand(.48,1.45)*(i%17===0?1.18:1);
  }
- // Nose bridge, tip, nostril wings.
- curvePoints(add,240,t=>{let y=.39-t*.62;let z=faceZ(0,(y-.12)/s.h,s)+.03+Math.sin(t*Math.PI)*.16;return [Math.sin(t*Math.PI)*.018,y,z]},.007);
- curvePoints(add,130,t=>{let a=t*Math.PI*2;return [Math.cos(a)*.105,.015+Math.sin(a)*.045,.67+Math.sin(a)*.035]},.006);
- for(const side of [-1,1])curvePoints(add,75,t=>[side*(.11+t*.055),-.005-Math.sin(t*Math.PI)*.018,.60-t*.025],.005);
- // Lips: two curved contours with a defined cupid bow.
- curvePoints(add,240,t=>{let x=(t-.5)*.37,y=-.22+Math.sin(t*Math.PI)*.065+Math.abs(t-.5)*.02;return [x,y,.535+Math.sin(t*Math.PI)*.04]},.005);
- curvePoints(add,220,t=>{let x=(t-.5)*.34,y=-.245-Math.sin(t*Math.PI)*.045;return [x,y,.54+Math.sin(t*Math.PI)*.035]},.005);
- // Hair cap: back hemisphere and forehead hairline.
- for(let q=0;q<2600;q++){let a=rand(0,Math.PI*2),v=rand(-.1,1.5),rx=s.w*1.18;let x=Math.cos(a)*rx*Math.cos(v),y=.45+Math.sin(v)*1.08,z=-.04+Math.sin(a)*.46;add(x,y,z,.018)}
- curvePoints(add,260,t=>{let x=(t-.5)*1.22*s.w,y=.88+Math.cos((t-.5)*Math.PI)*.16;return [x,y,.36+Math.sqrt(Math.max(0,1-Math.pow(x/(s.w*1.2),2)))*.16]},.009);
- // Long, individually flowing hair strands, with persona-specific part and length.
- for(let strand=0;strand<150;strand++){
-  let side=strand%2?1:-1,rootX=side*rand(.12,.67)*s.w,rootY=rand(.78,1.47),phase=rand(0,6.28),length=rand(1.35,2.65)*s.hair*s.lock;
-  curvePoints(add,42,t=>{let x=rootX+side*(.10*t+.08*Math.sin(t*4+phase));let y=rootY-length*t;let z=-.02+.24*Math.sin(t*2+phase)+.04*Math.sin(t*11+phase);return [x,y,z]},.018);
- }
- // Neck surface and clavicle/shoulder silhouette.
- for(let q=0;q<2500;q++){let a=rand(0,Math.PI*2),v=rand(-1,1);let x=.28*Math.sqrt(1-v*v)*Math.cos(a),y=-.45+v*.56,z=.22*Math.sqrt(1-v*v)*Math.sin(a);add(x,y,z,.012)}
- for(let q=0;q<3800;q++){let a=rand(0,Math.PI*2),v=rand(-1,1);let x=1.16*Math.sqrt(1-v*v)*Math.cos(a),y=-1.05+v*.48,z=.40*Math.sqrt(1-v*v)*Math.sin(a);add(x,y,z,.015)}
- curvePoints(add,330,t=>{let x=(t-.5)*1.7,y=-.78-.11*Math.cos((t-.5)*Math.PI*2);return [x,y,.38+Math.max(0,1-Math.abs(x)/.9)*.08]},.009);
- // Fine floating aura particles around the silhouette.
- for(let q=0;q<1100;q++){let a=rand(0,Math.PI*2),r=rand(.9,1.65);add(Math.cos(a)*r,rand(-1.9,1.95),rand(-.35,.85),.07)}
- return pointsList;
-}
-let shapes=styles.map((_,i)=>makeShape(i));const max=COUNT,targets=new Float32Array(max*3),current=new Float32Array(max*3);
-function setPersona(id,initial=false){
- active=id;let shape=shapes[id],len=shape.length/3;
- for(let i=0;i<max;i++){let src=(i%len)*3,k=i*3;targets[k]=shape[src];targets[k+1]=shape[src+1];targets[k+2]=shape[src+2];if(initial){current[k]=targets[k]+rand(-.02,.02);current[k+1]=targets[k+1]+rand(-.02,.02);current[k+2]=targets[k+2]+rand(-.02,.02)}else{current[k]=pos[k];current[k+1]=pos[k+1];current[k+2]=pos[k+2]}}
- const c=new THREE.Color(styles[id].color);for(let i=0;i<max;i++){let k=i*3,v=rand(.55,1.35);col[k]=c.r*v;col[k+1]=c.g*v;col[k+2]=c.b*v;sizes[i]=rand(.6,1.5)}
  geo.attributes.color.needsUpdate=true;geo.attributes.aSize.needsUpdate=true;
- $('name').textContent=['A U R A','L Y R A','N Y X','M I R A','E L A R A'][id];document.querySelectorAll('.persona').forEach(b=>b.classList.toggle('active',+b.dataset.id===id));mix=initial?1:0;
+ document.getElementById('personaName').textContent=['A U R A','N Y X','L Y R A','M I R A','E L A R A'][id];
+ document.querySelectorAll('.persona').forEach(b=>b.classList.toggle('active',+b.dataset.id===id));
 }
-setPersona(0,true);pos.set(current);geo.attributes.position.needsUpdate=true;
-document.querySelectorAll('.persona').forEach(b=>b.addEventListener('click',()=>{if(+b.dataset.id!==active)setPersona(+b.dataset.id)}));
-$('listen').onclick=()=>{mode=mode==='listening'?'idle':'listening';$('state').textContent=mode==='listening'?'Listening':'Standby'};
-$('talk').onclick=()=>{mode='speaking';speakEnd=Date.now()+3500;$('state').textContent='Speaking · demo'};
-for(let i=0;i<27;i++){let e=document.createElement('i');e.style.animationDelay=(i*.027)+'s';$('eq').appendChild(e)}
-let lastSec=-1,raf=true;
-function animate(now){if(!raf)return;requestAnimationFrame(animate);let t=now*.001;if(mix<1)mix=Math.min(1,mix+.035);if(mode==='speaking'&&Date.now()>speakEnd){mode='idle';$('state').textContent='Standby'}
- const p=geo.attributes.position.array;for(let i=0;i<max;i++){let k=i*3,f=mix,breath=Math.sin(t*1.2)*.009,drift=Math.sin(t*1.7+i*.013)*.012;p[k]=current[k]+(targets[k]-current[k])*f+Math.sin(t*1.25+i*.019)*.004;p[k+1]=current[k+1]+(targets[k+1]-current[k+1])*f+breath;p[k+2]=current[k+2]+(targets[k+2]-current[k+2])*f+drift}
- geo.attributes.position.needsUpdate=true;avatar.rotation.y=Math.sin(t*.28)*.065;avatar.rotation.x=Math.sin(t*.23)*.018;avatar.position.y=Math.sin(t*.75)*.025;
- let sec=Math.floor((Date.now()-started)/1000);if(sec!==lastSec){lastSec=sec;$('clock').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')}renderer.render(scene,camera)}
+const start=new Float32Array(N*3);for(let i=0;i<N;i++){put(start,i,rand(-2.3,2.3),rand(-2.5,2.5),rand(-.8,.8));sizes[i]=rand(.5,1.5)}
+geo.attributes.position.needsUpdate=true;build(0);
+let morph=1,clockStart=Date.now();
+function setPersona(id){if(id===persona)return;for(let i=0;i<N;i++)put(start,i,positions[i*3],positions[i*3+1],positions[i*3+2]);persona=id;build(id);morph=0}
+document.querySelectorAll('.persona').forEach(b=>b.addEventListener('click',()=>setPersona(+b.dataset.id)));
+document.getElementById('listen').onclick=()=>{mode=mode==='listening'?'idle':'listening';document.getElementById('stateText').textContent=mode==='listening'?'Listening':'Standing by'};
+document.getElementById('speak').onclick=()=>{mode='speaking';talkUntil=Date.now()+3500;document.getElementById('stateText').textContent='Speaking · demo'};
+const bars=document.getElementById('bars');for(let i=0;i<25;i++){let el=document.createElement('i');el.style.animationDelay=(i*.035)+'s';bars.appendChild(el)}
+const clock=document.getElementById('clock');let last=0;
+function animate(now){requestAnimationFrame(animate);let t=now*.001;if(morph<1)morph=Math.min(1,morph+.025);
+ if(mode==='speaking'&&Date.now()>talkUntil){mode='idle';document.getElementById('stateText').textContent='Standing by'}
+ const p=geo.attributes.position.array;for(let i=0;i<N;i++){let k=i*3,tx=targets[k],ty=targets[k+1],tz=targets[k+2],f=morph;let wave=Math.sin(t*1.5+i*.017)*.009; p[k]=start[k]+(tx-start[k])*f+wave;p[k+1]=start[k+1]+(ty-start[k+1])*f+Math.sin(t*1.2+i*.021)*.009;p[k+2]=start[k+2]+(tz-start[k+2])*f+Math.sin(t*1.7+i*.013)*.025}
+ geo.attributes.position.needsUpdate=true;root.rotation.y=Math.sin(t*.35)*.075;root.rotation.x=Math.sin(t*.27)*.025;root.position.y=Math.sin(t*.8)*.045;
+ const elapsed=Math.floor((Date.now()-clockStart)/1000);if(elapsed!==last){last=elapsed;clock.textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(elapsed%60).padStart(2,'0')}
+ renderer.render(scene,camera)}
 requestAnimationFrame(animate);loading.classList.add('hide');
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));material.uniforms.uPixelRatio.value=Math.min(devicePixelRatio,1.6)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){raf=false}else if(!raf){raf=true;requestAnimationFrame(animate)}});
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.65))});
+let paused=false;document.addEventListener('visibilitychange',()=>{if(document.hidden){paused=true;}else if(paused){paused=false;requestAnimationFrame(animate);}});
 })();
 </script></body></html>
