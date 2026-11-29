@@ -72,18 +72,12 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
  }
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,100);camera.position.set(0,0,8.4);
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);
- renderer.outputColorSpace=THREE.SRGBColorSpace;
- // Real scene lighting: the previous mesh had no lights, making the face render nearly black.
- scene.add(new THREE.HemisphereLight(0xc9f7ff,0x102b3b,2.15));
- const keyLight=new THREE.DirectionalLight(0xe4fbff,2.6);keyLight.position.set(-2.8,3.5,5);scene.add(keyLight);
- const fillLight=new THREE.DirectionalLight(0x55dfff,1.35);fillLight.position.set(3,-.5,3);scene.add(fillLight);
- const rimLight=new THREE.PointLight(0x38cfff,1.7,8);rimLight.position.set(0,1.5,-1.8);scene.add(rimLight);
 
  const root=new THREE.Group();scene.add(root);
  // A continuous 3D bust mesh gives the hologram real facial volume; particles remain an overlay.
  const faceModel=new THREE.Group();root.add(faceModel);
  const headMotion=new THREE.Group();faceModel.add(headMotion);
- const skinMat=new THREE.MeshPhysicalMaterial({color:0xc8f5ff,emissive:0x245a70,emissiveIntensity:.48,metalness:0,roughness:.68,transparent:true,opacity:.76,side:THREE.DoubleSide,depthWrite:false});
+ const skinMat=new THREE.MeshPhysicalMaterial({color:0xb8f4ff,emissive:0x123d50,emissiveIntensity:.22,metalness:.02,roughness:.58,transparent:true,opacity:.58,side:THREE.DoubleSide,depthWrite:false});
  const edgeMat=new THREE.MeshBasicMaterial({color:0x8ceeff,transparent:true,opacity:.7});
  const eyeMeshes=[],irisMeshes=[];
  const eyeWhite=new THREE.MeshPhysicalMaterial({color:0xc9faff,emissive:0x286b83,emissiveIntensity:.7,roughness:.2,transparent:true,opacity:.9});
@@ -109,16 +103,18 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
   }
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,b,a+1,b,b+1,a+1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setIndex(idx);g.computeVertexNormals();
-  const faceSurfaceMat=new THREE.MeshStandardMaterial({color:0xb9efff,emissive:0x17485d,emissiveIntensity:.34,roughness:.78,metalness:0,transparent:true,opacity:.82,side:THREE.DoubleSide,depthWrite:false});const mesh=new THREE.Mesh(g,faceSurfaceMat);headMotion.add(mesh);
+  const mesh=new THREE.Mesh(g,skinMat);mesh.material.side=THREE.DoubleSide;headMotion.add(mesh);
  }
  makeFaceSurface();
  // Neck volume.
- orb(headMotion,0,-.23,-.015,.205,.46,.23,skinMat,32);
+ orb(headMotion,0,-.23,-.015,.235,.49,.27,skinMat,32);
+ orb(headMotion,0,-.23,-.015,.235,.49,.27,skinMat,32);
  // Cheekbone highlights and ears.
  for(const s of [-1,1]){
-  orb(headMotion,s*.59,.30,.02,.075,.16,.095,skinMat,24);
+  orb(headMotion,s*.68,.27,.03,.13,.24,.16,skinMat,24);
+  orb(headMotion,s*.43,.10,.355,.22,.18,.12,skinMat,24);
   // Eyes are recessed-looking layered forms, with iris and pupil facing camera.
-  const eye=orb(headMotion,s*.285,.69,.455,.105,.046,.032,eyeWhite,32);eyeMeshes.push(eye);
+  const eye=orb(headMotion,s*.285,.69,.455,.112,.052,.038,eyeWhite,32);eyeMeshes.push(eye);
   const iris=orb(headMotion,s*.285,.69,.488,.031,.034,.012,irisMat,24);irisMeshes.push(iris);
   orb(headMotion,s*.285,.69,.499,.014,.022,.009,pupilMat,20);
   orb(headMotion,s*.285,.69,.507,.006,.008,.004,edgeMat,12);
@@ -137,7 +133,7 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
  const upperLip=new THREE.Group(),lowerLip=new THREE.Group();mouthGroup.add(upperLip,lowerLip);
  tube(upperLip,[[-.15,.105,.53],[-.09,.125,.565],[-.035,.115,.58],[0,.13,.582],[.035,.115,.58],[.09,.125,.565],[.15,.105,.53]],.018,lipMat,36);
  tube(lowerLip,[[-.14,.085,.54],[-.08,.055,.57],[0,.05,.585],[.08,.055,.57],[.14,.085,.54]],.019,lipMat,32);
- // Jaw contour is defined by the tapered face surface; no oversized sphere covers the mouth.
+ const jaw=orb(headMotion,0,-.08,.16,.52,.34,.36,skinMat,32);
  // Hair cap sits behind forehead; many curved locks fall past shoulders.
  const hairGroup=new THREE.Group();faceModel.add(hairGroup);
  const hairMat=new THREE.MeshPhysicalMaterial({color:0x4bbedb,emissive:0x0b3546,emissiveIntensity:.42,metalness:.12,roughness:.34,transparent:true,opacity:.34,side:THREE.DoubleSide});
@@ -151,7 +147,7 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
  // Shoulder and upper-torso silhouette completes the bust.
  orb(headMotion,0,-1.12,-.10,1.08,.43,.39,skinMat,40);
 
- const count=10000,positions=new Float32Array(count*3),targets=new Float32Array(count*3),colors=new Float32Array(count*3);
+ const count=15500,positions=new Float32Array(count*3),targets=new Float32Array(count*3),colors=new Float32Array(count*3);
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
  const material=new THREE.PointsMaterial({size:.012,vertexColors:true,transparent:true,opacity:.48,depthWrite:false,blending:THREE.AdditiveBlending,sizeAttenuation:true});
  root.add(new THREE.Points(geo,material));
@@ -246,8 +242,7 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
   }
   // Trim to fixed GPU buffer size, then distribute the remaining fine particles.
   while(pts.length<count){
-   const yn=rand(-.98,.98),half=faceHalf(yn),xn=rand(-.98,.98);
-   add(xn*half,.48+yn*.99,faceZ(xn,yn)+rand(-.012,.012),'skin');
+   const p=ellipsoid(0,-.92,-.08,1.12,.49,.42);add(p[0],p[1],p[2],'body');
   }
   const paletteByKind={skin:0xb9efff,skinlight:0xd9fbff,feature:0x9cecff,eye:0xd6fbff,iris:0x42d8ff,brow:0x9bdff0,lip:0xffb9d4,hair:0x67dfff,strand:0xc1f8ff,body:0x4dbbd7};
   const tint=new THREE.Color(palette[id]);
@@ -306,7 +301,7 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
   else if(v==='fv'||v==='f'||v==='v')open=Math.min(open,.12);
   else if(v==='mbp'||v==='m'||v==='b'||v==='p'||v==='sil')open=0;
   mouthCavity.scale.y=.18+open*1.05;upperLip.position.y=open*.035;lowerLip.position.y=-open*.10;
-  headMotion.position.y+=0;
+  jaw.position.y=-.08-open*.055;jaw.rotation.x=open*.10;
  }
  const modeNew=document.getElementById('newMode'),modeClassic=document.getElementById('classicMode');
  modeNew.onclick=()=>{modeNew.classList.add('active');modeClassic.classList.remove('active');setMode('new');select((identity+1)%5)};
@@ -320,7 +315,7 @@ body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 4
   if(speaking&&!analyser&&manualViseme==='sil')ttsLevel=Math.max(ttsLevel,.08+.10*(.5+.5*Math.sin(t*13)));
   setVisemePose();
   if(now>blinkAt&&!blinkStart)blinkStart=now;let blink=blinkStart?Math.max(0,1-Math.abs(now-blinkStart-95)/95):0;if(blinkStart&&now-blinkStart>190){blinkStart=0;blinkAt=now+rand(2200,5200)}
-  for(const e of eyeMeshes)e.scale.y=.046*(1-.88*blink);for(const iris of irisMeshes){const base=iris===irisMeshes[0]?-.285:.285;iris.position.x+=(base+Math.sin(t*.42)*.012-iris.position.x)*.035}
+  for(const e of eyeMeshes)e.scale.y=.083*(1-.92*blink);for(const iris of irisMeshes){iris.position.x+=((Math.sin(t*.42)*.018)- (iris.position.x-(iris===irisMeshes[0]?-.295:.295)))*.035}
   headMotion.rotation.y=Math.sin(t*.34)*.055+Math.sin(t*.91)*.012;headMotion.rotation.x=Math.sin(t*.55)*.018+(speaking?Math.sin(t*3)*.008:0);headMotion.position.y=Math.sin(t*1.15)*.018;
   hairGroup.rotation.z=Math.sin(t*.72)*.025+Math.sin(t*1.31)*.009;hairGroup.rotation.x=Math.sin(t*.83)*.018;
   const p=geo.attributes.position.array;
