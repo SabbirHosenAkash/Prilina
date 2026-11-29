@@ -166,7 +166,7 @@ function makeFaceFeatures(){
  facialGroup.add(new THREE.Points(g,m));return g;
 }
 const faceGeo=makeFaceFeatures();let emotion='calm',mouthOpen=0,audioLevel=0,visemeIntensity=0,blink=0,nextBlink=performance.now()+1800;
-let analyser=null,audioData=null,audioContext=null;let gazeX=0,gazeY=0,targetGazeX=0,targetGazeY=0;\naddEventListener('pointermove',e=>{targetGazeX=(e.clientX/innerWidth-.5)*.035;targetGazeY=-(e.clientY/innerHeight-.5)*.025},{passive:true});
+let analyser=null,audioData=null,audioContext=null;let gazeX=0,gazeY=0,targetGazeX=0,targetGazeY=0;addEventListener('pointermove',e=>{targetGazeX=(e.clientX/innerWidth-.5)*.035;targetGazeY=-(e.clientY/innerHeight-.5)*.025},{passive:true});let gazeX=0,gazeY=0,targetGazeX=0,targetGazeY=0;\naddEventListener('pointermove',e=>{targetGazeX=(e.clientX/innerWidth-.5)*.035;targetGazeY=-(e.clientY/innerHeight-.5)*.025},{passive:true});
 function setEmotion(value){emotion=value;document.querySelectorAll('[data-emotion]').forEach(b=>b.classList.toggle('active',b.dataset.emotion===value));}
 document.querySelectorAll('[data-emotion]').forEach(b=>b.addEventListener('click',()=>{setEmotion(b.dataset.emotion);document.getElementById('stateText').textContent=b.dataset.emotion[0].toUpperCase()+b.dataset.emotion.slice(1)}));
 function setViseme(name,intensity=1){
@@ -183,20 +183,20 @@ window.prilinaAvatar={
  }
 };
 function updateFace(now,t){
- if(now>nextBlink){blink=1;nextBlink=now+rand(2600,5200)}
- blink=Math.max(0,blink-.12);
+ if(now>nextBlink&&blink<=0){blink=1;nextBlink=now+rand(2600,5200)}
+ blink=Math.max(0,blink-.16);gazeX+=(targetGazeX-gazeX)*.035;gazeY+=(targetGazeY-gazeY)*.035;
  if(analyser&&audioData){analyser.getByteTimeDomainData(audioData);let sum=0;for(let i=0;i<audioData.length;i++){let v=(audioData[i]-128)/128;sum+=v*v}audioLevel=Math.min(1,Math.sqrt(sum/audioData.length)*4.5)}
  const talking=mode==='speaking';
  const targetOpen=Math.max(audioLevel,visemeIntensity,talking?(0.08+Math.abs(Math.sin(t*7.2)+.35*Math.sin(t*12.1))*.28):0);
  mouthOpen+=(targetOpen-mouthOpen)*.28;
- const smile=emotion==='happy'?1:emotion==='surprised'?-0.08:0;
+ const smile=emotion==='happy'?1:emotion==='surprised'?-0.08:emotion==='sad'?-.48:emotion==='thinking'?.12:0;
  const surprise=emotion==='surprised'?1:0;
  const p=faceGeo.attributes.position.array;
  for(let i=0;i<facialMeta.length;i++){
   const m=facialMeta[i],k=i*3;let x=m.x,y=m.y,z=m.z;
-  if(m.type==='eyeUpper'){y-=blink*.105; y+=surprise*.012}
-  if(m.type==='eyeLower'){y-=blink*.025}
-  if(m.type==='iris'||m.type==='pupil'){x+=Math.sin(t*.75)*.008;y+=Math.sin(t*.52)*.005;y-=blink*.035}
+  if(m.type==='eyeUpper'){y-=blink*(.012+Math.sin(m.t*Math.PI)*.070);y+=surprise*.012}
+  if(m.type==='eyeLower'){y+=blink*.018}
+  if(m.type==='iris'||m.type==='pupil'){x+=gazeX+Math.sin(t*.75)*.003;y+=gazeY+Math.sin(t*.52)*.003;y-=blink*.055}
   if(m.type==='lipUpper'||m.type==='lipLower'){
    const u=(m.t-.5)*2,corner=Math.pow(Math.abs(u),1.5);
    y+=smile*corner*.065;
